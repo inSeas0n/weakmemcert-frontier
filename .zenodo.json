@@ -1,0 +1,37 @@
+{
+  "title": "WeakMemCert: Proof-Carrying KAT Weak-Memory SC-Robustness Verifier, Coarser-DPOR Explorer & Minimal-Fence Synthesizer",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "publication_date": "2026-12-16",
+  "description": "Proof-carrying weak-memory Sequential Consistency (SC) robustness verifier, O(delta) decremental DRed bad-cycle engine, coarser (RF, CO) DPOR explorer, and minimal-cost fence synthesizer across six prefix-closed KAT memory models (TSO, PSO, RA, RC11, ARMv8-MCA, OCaml) with a 5-module Pure-Init Lean 4.37.0 proof tower, Z3 synthesis, C++20/AVX-512F bitset kernels, and 4-way semantic-fidelity verification. Code is licensed MIT; formal proofs, golden vectors, and benchmark receipts are dedicated under CC0-1.0. Independent research by Jordan D. Endres; not affiliated with or endorsed by Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
+  "creators": [
+    {
+      "name": "Endres, Jordan D.",
+      "orcid": "0009-0007-1081-324X"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "weak-memory",
+    "sequential-consistency",
+    "kleene-algebra-with-tests",
+    "lean4",
+    "z3",
+    "dpor",
+    "dred",
+    "avx512",
+    "lock-free-concurrency"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/inSeas0n/weakmemcert-frontier",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://jordanendres.com",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

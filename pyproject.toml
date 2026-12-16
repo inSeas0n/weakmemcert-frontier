@@ -1,0 +1,62 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "weakmemcert"
+version = "1.0.0"
+description = "Proof-Carrying KAT Weak-Memory SC-Robustness Verifier, Coarser-DPOR Explorer & Minimal-Fence Synthesizer"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "MIT"
+authors = [
+    { name = "Jordan D. Endres", email = "jdendres93@gmail.com" },
+]
+keywords = [
+    "weak-memory",
+    "sequential-consistency",
+    "kleene-algebra-with-tests",
+    "lean4",
+    "z3",
+    "dpor",
+    "dred",
+    "avx512",
+    "lock-free",
+    "formal-verification",
+]
+dependencies = [
+    "z3-solver>=4.13.0",
+]
+
+[project.urls]
+Homepage = "https://jordanendres.com"
+Repository = "https://github.com/inSeas0n/weakmemcert-frontier"
+
+[project.scripts]
+weakmemcert = "weakmemcert.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.9.0",
+    "ty>=0.0.1a1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/weakmemcert"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = ["-ra"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ty.environment]
+python-version = "3.14"
+extra-paths = ["."]

@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use WeakMemCert, its Pure-Init Lean 4.37.0 proofs, or its golden vectors, please cite this software."
+type: software
+title: "WeakMemCert: Proof-Carrying KAT Weak-Memory SC-Robustness Verifier, Coarser-DPOR Explorer & Minimal-Fence Synthesizer"
+version: "1.0.0"
+date-released: "2026-12-16"
+authors:
+  - family-names: "Endres"
+    given-names: "Jordan D."
+    orcid: "https://orcid.org/0009-0007-1081-324X"
+    email: "jdendres93@gmail.com"
+license:
+  - MIT
+  - CC0-1.0
+repository-code: "https://github.com/inSeas0n/weakmemcert-frontier"
+url: "https://jordanendres.com"
+keywords:
+  - weak-memory
+  - sequential-consistency
+  - kleene-algebra-with-tests
+  - lean4
+  - z3
+  - dpor
+  - dred
+  - avx512
+  - lock-free-concurrency
+abstract: >-
+  WeakMemCert is a proof-carrying weak-memory Sequential Consistency (SC) robustness
+  verifier, O(delta) decremental DRed bad-cycle engine, coarser (RF, CO) Dynamic
+  Partial-Order Reduction (DPOR) explorer, and exact minimal-cost fence / atomic-ordering
+  synthesizer spanning six prefix-closed Kleene Algebra with Tests (KAT) memory models
+  (TSO, PSO, RA, RC11, ARMv8-MCA, OCaml) plus a fail-closed non-prefix-closed
+  undecidability guard. Formalized in a 5-module Pure-Init Lean 4.37.0 proof tower
+  (0 Mathlib, 0 sorryAx, 0 native_decide, 0 Classical.choice on the constructive
+  decidable core) with 4-way semantic-fidelity refinement across Lean 4.37.0, compiled
+  C++20/AVX-512F bitset kernels, Python/Z3, and live C++20 <atomic> litmus execution.

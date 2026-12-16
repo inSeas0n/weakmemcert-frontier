@@ -1,0 +1,11 @@
+name = "weakmemcert"
+defaultTargets = ["WeakMemCert"]
+moreLeanArgs = [
+  "-DwarningAsError=true",
+  "-Dwarn.sorry=true",
+  "-Dlinter.unusedSimpArgs=true",
+  "-Dlinter.unusedVariables=true",
+]
+
+[[lean_lib]]
+name = "WeakMemCert"

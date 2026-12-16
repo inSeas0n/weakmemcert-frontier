@@ -1,0 +1,927 @@
+{
+  "schema_version": "weakmemcert.phase1_report.v1",
+  "version": "1.0.0",
+  "gpu_budget_bytes": 0,
+  "cuda_visible_devices": "-1",
+  "platform": {
+    "system": "Windows",
+    "machine": "AMD64",
+    "python_version": "3.14.10"
+  },
+  "all_cohorts_pass": true,
+  "cohort_a": {
+    "cohort": "A",
+    "pass": true,
+    "four_way_parity": {
+      "all_pass": true,
+      "sha256_check": {
+        "verified": true,
+        "recorded_sha256": "df832da4f6cfbcbf32609acc8caa22a3ad7bf0f775eb79d946fdf53375f4b35c",
+        "python_sha256": "df832da4f6cfbcbf32609acc8caa22a3ad7bf0f775eb79d946fdf53375f4b35c",
+        "cpp_sha256": "df832da4f6cfbcbf32609acc8caa22a3ad7bf0f775eb79d946fdf53375f4b35c",
+        "status": "VERIFIED"
+      },
+      "kat_cases_checked": 24,
+      "kat_mismatches": [],
+      "dred_cases_checked": 3,
+      "dred_mismatches": [],
+      "dpor_cases_checked": 1,
+      "dpor_mismatches": [],
+      "fence_opt_cases_checked": 4,
+      "fence_mismatches": [],
+      "z3_sb_tso_min_cost_2_verified": true,
+      "cpu_features": {
+        "raw_flags": 3,
+        "compiled_avx512f": true,
+        "runtime_avx512f": true
+      },
+      "live_litmus": {
+        "schema_version": "weakmemcert.litmus_runner.v1",
+        "iterations": 40000,
+        "all_sound_subset": true,
+        "tests": [
+          {
+            "name": "SB_unfenced",
+            "iterations": 40000,
+            "weak_observed": 3878,
+            "model_allows_on_x86_tso": true,
+            "sound_subset_of_model": true
+          },
+          {
+            "name": "SB_dual_mfence",
+            "iterations": 40000,
+            "weak_observed": 0,
+            "model_allows_on_x86_tso": false,
+            "sound_subset_of_model": true
+          },
+          {
+            "name": "MP_rel_acq",
+            "iterations": 40000,
+            "weak_observed": 0,
+            "model_allows_on_x86_tso": false,
+            "sound_subset_of_model": true
+          },
+          {
+            "name": "LB_relaxed_tso_rc11",
+            "iterations": 40000,
+            "weak_observed": 0,
+            "model_allows_on_x86_tso": false,
+            "sound_subset_of_model": true
+          },
+          {
+            "name": "IRIW_seq_cst",
+            "iterations": 20000,
+            "weak_observed": 0,
+            "model_allows_on_x86_tso": false,
+            "sound_subset_of_model": true
+          },
+          {
+            "name": "KeyMend_acqrel_handshake",
+            "iterations": 40000,
+            "weak_observed": 0,
+            "model_allows_on_x86_tso": false,
+            "sound_subset_of_model": true
+          }
+        ]
+      }
+    },
+    "benchmarks_total": 24,
+    "benchmarks_passed": 24,
+    "models_covered": [
+      "armv8_mca",
+      "ocaml",
+      "pso",
+      "ra",
+      "rc11",
+      "tso"
+    ],
+    "protocols_covered": [
+      "2+2W",
+      "Chase-Lev",
+      "Dekker",
+      "IRIW",
+      "ISA2",
+      "LB",
+      "MP",
+      "Peterson",
+      "RWC",
+      "SB",
+      "SPSC",
+      "Seqlock",
+      "Treiber",
+      "WRC"
+    ],
+    "sample_emitted_lean_cert": {
+      "checked": true,
+      "cert_name": "SB_TSO_Repaired",
+      "verdict": "ROBUST",
+      "cert_sha256": "f2f7dacc0845407c3291a5ada51dea94a5f816e3e6a28525334c9cc63779dbe8",
+      "verified": true,
+      "disallowed_axioms": []
+    },
+    "benchmarks": [
+      {
+        "bench_id": "B01_SB_TSO",
+        "protocol": "SB",
+        "model": "tso",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 2,
+        "expected_min_cost": 2,
+        "selected_slots": [
+          "f1_mfence",
+          "f2_mfence"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "f2f7dacc0845407c3291a5ada51dea94a5f816e3e6a28525334c9cc63779dbe8",
+        "pass": true
+      },
+      {
+        "bench_id": "B02_SB_PSO",
+        "protocol": "SB",
+        "model": "pso",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 2,
+        "expected_min_cost": 2,
+        "selected_slots": [
+          "f1_mfence",
+          "f2_mfence"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "763eefa6e9f89dc8e57918b9bbaa8878832773f6bb12b81d368f1673b9ea5d07",
+        "pass": true
+      },
+      {
+        "bench_id": "B03_SB_RC11",
+        "protocol": "SB",
+        "model": "rc11",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 4,
+        "expected_min_cost": 4,
+        "selected_slots": [
+          "f1_sc",
+          "f2_sc"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "ffda5876c0e71f892139dd29876fc8a177b6293311d1599d2a3082fb61261570",
+        "pass": true
+      },
+      {
+        "bench_id": "B04_SB_ARMv8",
+        "protocol": "SB",
+        "model": "armv8_mca",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 4,
+        "expected_min_cost": 4,
+        "selected_slots": [
+          "f1_dmb",
+          "f2_dmb"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "2bb54ca55103ec3effed78eac8c9350754cb47c52d593cc47134606010980f82",
+        "pass": true
+      },
+      {
+        "bench_id": "B05_MP_TSO",
+        "protocol": "MP",
+        "model": "tso",
+        "status": "ALREADY_ROBUST",
+        "initially_robust": true,
+        "repaired_robust": true,
+        "min_cost": 0,
+        "expected_min_cost": 0,
+        "selected_slots": [],
+        "optimality_verified": true,
+        "explored_candidates": 1,
+        "native_cert_match": true,
+        "cert_sha256": "e6031c33ba88a3633cbdc21a12dacf3a3e54d9c052ea4678792bae98774e0023",
+        "pass": true
+      },
+      {
+        "bench_id": "B06_MP_PSO",
+        "protocol": "MP",
+        "model": "pso",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 1,
+        "expected_min_cost": 1,
+        "selected_slots": [
+          "f1_sfence"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 2,
+        "native_cert_match": true,
+        "cert_sha256": "ff69537221396d45c1db800fa460f6fc24d89dab4a7e4eb4dc667236dd2e8043",
+        "pass": true
+      },
+      {
+        "bench_id": "B07_MP_RA",
+        "protocol": "MP",
+        "model": "ra",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 2,
+        "expected_min_cost": 2,
+        "selected_slots": [
+          "w_rel",
+          "r_acq"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "edb2b9186dcdf5d5a64d8f32d9d57e8feb35411cd6e92a7dc41a853e7abcf45b",
+        "pass": true
+      },
+      {
+        "bench_id": "B08_MP_OCaml",
+        "protocol": "MP",
+        "model": "ocaml",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 2,
+        "expected_min_cost": 2,
+        "selected_slots": [
+          "w_atom",
+          "r_atom"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "d0afd38eae6b53baf88895b7117d56006fe5b261aa29ec27405037e6feddc158",
+        "pass": true
+      },
+      {
+        "bench_id": "B09_LB_RC11",
+        "protocol": "LB",
+        "model": "rc11",
+        "status": "ALREADY_ROBUST",
+        "initially_robust": true,
+        "repaired_robust": true,
+        "min_cost": 0,
+        "expected_min_cost": 0,
+        "selected_slots": [],
+        "optimality_verified": true,
+        "explored_candidates": 1,
+        "native_cert_match": true,
+        "cert_sha256": "3fd34a63933183a2dda124cfe7bb82ca7f14e2d9ecd324dd5ebb4359031864db",
+        "pass": true
+      },
+      {
+        "bench_id": "B10_LB_OCaml",
+        "protocol": "LB",
+        "model": "ocaml",
+        "status": "ALREADY_ROBUST",
+        "initially_robust": true,
+        "repaired_robust": true,
+        "min_cost": 0,
+        "expected_min_cost": 0,
+        "selected_slots": [],
+        "optimality_verified": true,
+        "explored_candidates": 1,
+        "native_cert_match": true,
+        "cert_sha256": "3876b29efc10d48ccaab9e949d80477706a38ea43dc1cc9211b85530830fc0c3",
+        "pass": true
+      },
+      {
+        "bench_id": "B11_IRIW_RC11",
+        "protocol": "IRIW",
+        "model": "rc11",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 4,
+        "expected_min_cost": 4,
+        "selected_slots": [
+          "f3_sc",
+          "f4_sc"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "d622cc2a10c7a305f031b8e743120e06bcbf267223914ef219564320df4fb75f",
+        "pass": true
+      },
+      {
+        "bench_id": "B12_IRIW_ARMv8",
+        "protocol": "IRIW",
+        "model": "armv8_mca",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 2,
+        "expected_min_cost": 2,
+        "selected_slots": [
+          "f3_dmb_ld",
+          "f4_dmb_ld"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "55451e1a9cab8f98f6601056272afb6c536c93bca455bdab3d68be35ec2c83e0",
+        "pass": true
+      },
+      {
+        "bench_id": "B13_WRC_RA",
+        "protocol": "WRC",
+        "model": "ra",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 2,
+        "expected_min_cost": 2,
+        "selected_slots": [
+          "w2_rel",
+          "r3_acq"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 11,
+        "native_cert_match": true,
+        "cert_sha256": "59b5ae158f96eda07666430750506f1e36b8e33d36dc0a820c4c8eb5c9e53f9c",
+        "pass": true
+      },
+      {
+        "bench_id": "B14_ISA2_RC11",
+        "protocol": "ISA2",
+        "model": "rc11",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 4,
+        "expected_min_cost": 4,
+        "selected_slots": [
+          "w1y_rel",
+          "r2y_acq",
+          "w2z_rel",
+          "r3z_acq"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 16,
+        "native_cert_match": true,
+        "cert_sha256": "e79e130d21c2608dc6cb37796f3e57082d8b93a874c62336ca3d42031fff1229",
+        "pass": true
+      },
+      {
+        "bench_id": "B15_RWC_TSO",
+        "protocol": "RWC",
+        "model": "tso",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 1,
+        "expected_min_cost": 1,
+        "selected_slots": [
+          "f3_mfence"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 3,
+        "native_cert_match": true,
+        "cert_sha256": "2f9b579e92c2efdcba8eaa41878f1df38700d1202552396fa48db7d3fa64d685",
+        "pass": true
+      },
+      {
+        "bench_id": "B16_RWC_ARMv8",
+        "protocol": "RWC",
+        "model": "armv8_mca",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 4,
+        "expected_min_cost": 4,
+        "selected_slots": [
+          "f2_dmb_ld",
+          "f3_dmb_ish"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 5,
+        "native_cert_match": true,
+        "cert_sha256": "63d7e773e3d9bfd50fd4fda277295d28a96ee5ab901919e06026e412cce433d8",
+        "pass": true
+      },
+      {
+        "bench_id": "B17_2Plus2W_PSO",
+        "protocol": "2+2W",
+        "model": "pso",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 2,
+        "expected_min_cost": 2,
+        "selected_slots": [
+          "f1_sfence",
+          "f2_sfence"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "679945d1b27cadb9f2d695ed1bd79395ad6ab8d002cd0271e4fa7bb42c6fc93e",
+        "pass": true
+      },
+      {
+        "bench_id": "B18_2Plus2W_ARMv8",
+        "protocol": "2+2W",
+        "model": "armv8_mca",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 2,
+        "expected_min_cost": 2,
+        "selected_slots": [
+          "f1_dmb_st",
+          "f2_dmb_st"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "d4b9052e14448d2ed47c0972a714064d9e9e9cf8beb649b842cc1164b6433459",
+        "pass": true
+      },
+      {
+        "bench_id": "B19_Dekker_TSO",
+        "protocol": "Dekker",
+        "model": "tso",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 2,
+        "expected_min_cost": 2,
+        "selected_slots": [
+          "f1_mfence",
+          "f2_mfence"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "f2f7dacc0845407c3291a5ada51dea94a5f816e3e6a28525334c9cc63779dbe8",
+        "pass": true
+      },
+      {
+        "bench_id": "B20_Peterson_TSO",
+        "protocol": "Peterson",
+        "model": "tso",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 2,
+        "expected_min_cost": 2,
+        "selected_slots": [
+          "f1_mfence",
+          "f2_mfence"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "ba28c8b5bee6992725b06ecac49d2cdc9df926864ae3252d565acd8ecc34b706",
+        "pass": true
+      },
+      {
+        "bench_id": "B21_Seqlock_RC11",
+        "protocol": "Seqlock",
+        "model": "rc11",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 2,
+        "expected_min_cost": 2,
+        "selected_slots": [
+          "seq_rel",
+          "seq_acq"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "b20ca1fc671b05ac8395368e93a57be316d2dd0cfdc3b6cbb2200418337a4b98",
+        "pass": true
+      },
+      {
+        "bench_id": "B22_SPSC_RA",
+        "protocol": "SPSC",
+        "model": "ra",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 2,
+        "expected_min_cost": 2,
+        "selected_slots": [
+          "tail_rel",
+          "head_acq"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "edb2b9186dcdf5d5a64d8f32d9d57e8feb35411cd6e92a7dc41a853e7abcf45b",
+        "pass": true
+      },
+      {
+        "bench_id": "B23_Treiber_RC11",
+        "protocol": "Treiber",
+        "model": "rc11",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 2,
+        "expected_min_cost": 2,
+        "selected_slots": [
+          "cas_rel",
+          "top_acq"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 5,
+        "native_cert_match": true,
+        "cert_sha256": "7b453f9267558cbd551fdcc4228b478780a11f9d2ffa9786bf1d037a9c1e71a6",
+        "pass": true
+      },
+      {
+        "bench_id": "B24_ChaseLev_TSO",
+        "protocol": "Chase-Lev",
+        "model": "tso",
+        "status": "REPAIRED_OPTIMAL",
+        "initially_robust": false,
+        "repaired_robust": true,
+        "min_cost": 2,
+        "expected_min_cost": 2,
+        "selected_slots": [
+          "owner_mfence",
+          "thief_mfence"
+        ],
+        "optimality_verified": true,
+        "explored_candidates": 4,
+        "native_cert_match": true,
+        "cert_sha256": "f71972bf44986fb74847329a9ce050433f6e67ccb43b4030134d6b8f8d61b8f2",
+        "pass": true
+      }
+    ]
+  },
+  "cohort_b": {
+    "cohort": "B",
+    "pass": true,
+    "coarser_dpor": {
+      "pass": true,
+      "max_rf_co_vs_mazurkiewicz_ratio": 8.8889,
+      "wm5b_exhaustive_3writes_verified": true,
+      "bug5_rf_only_guard": {
+        "accepted": false,
+        "status": "REJECTED_UNSOUND_RF_ONLY_QUOTIENT",
+        "mode": "rf_only",
+        "bug5_conflicts_detected": 1,
+        "reason": "RF-only quotienting drops co;fr coherence edges (WM5b/BUG5 violation)."
+      },
+      "bug5_rf_co_guard": {
+        "accepted": true,
+        "status": "ACCEPTED_SOUND_QUOTIENT",
+        "mode": "rf_co",
+        "input_graphs": 2,
+        "quotient_classes": 2,
+        "weak_violations": 0
+      },
+      "workloads": [
+        {
+          "program_name": "W3_R1_SameLoc",
+          "total_linearizations": 24,
+          "mazurkiewicz_classes": 24,
+          "rf_co_classes": 13,
+          "rf_only_classes": 4,
+          "rf_co_vs_mazurkiewicz_ratio": 1.8462,
+          "missed_violations_rf_co": 0,
+          "rf_only_unsound_merges": 4,
+          "rf_only_rejected_fail_closed": true
+        },
+        {
+          "program_name": "W2_R2_SameLoc",
+          "total_linearizations": 24,
+          "mazurkiewicz_classes": 18,
+          "rf_co_classes": 17,
+          "rf_only_classes": 9,
+          "rf_co_vs_mazurkiewicz_ratio": 1.0588,
+          "missed_violations_rf_co": 0,
+          "rf_only_unsound_merges": 9,
+          "rf_only_rejected_fail_closed": true
+        },
+        {
+          "program_name": "2Plus2W_TwoLoc",
+          "total_linearizations": 6,
+          "mazurkiewicz_classes": 3,
+          "rf_co_classes": 3,
+          "rf_only_classes": 1,
+          "rf_co_vs_mazurkiewicz_ratio": 1.0,
+          "missed_violations_rf_co": 0,
+          "rf_only_unsound_merges": 1,
+          "rf_only_rejected_fail_closed": true
+        },
+        {
+          "program_name": "SB_TwoThreads",
+          "total_linearizations": 6,
+          "mazurkiewicz_classes": 3,
+          "rf_co_classes": 3,
+          "rf_only_classes": 3,
+          "rf_co_vs_mazurkiewicz_ratio": 1.0,
+          "missed_violations_rf_co": 0,
+          "rf_only_unsound_merges": 0,
+          "rf_only_rejected_fail_closed": false
+        },
+        {
+          "program_name": "MP_MultiWriter",
+          "total_linearizations": 30,
+          "mazurkiewicz_classes": 9,
+          "rf_co_classes": 8,
+          "rf_only_classes": 5,
+          "rf_co_vs_mazurkiewicz_ratio": 1.125,
+          "missed_violations_rf_co": 0,
+          "rf_only_unsound_merges": 4,
+          "rf_only_rejected_fail_closed": true
+        },
+        {
+          "program_name": "W4_R1_Overwrite",
+          "total_linearizations": 120,
+          "mazurkiewicz_classes": 120,
+          "rf_co_classes": 33,
+          "rf_only_classes": 5,
+          "rf_co_vs_mazurkiewicz_ratio": 3.6364,
+          "missed_violations_rf_co": 0,
+          "rf_only_unsound_merges": 5,
+          "rf_only_rejected_fail_closed": true
+        },
+        {
+          "program_name": "W5_R1_Overwrite",
+          "total_linearizations": 720,
+          "mazurkiewicz_classes": 720,
+          "rf_co_classes": 81,
+          "rf_only_classes": 6,
+          "rf_co_vs_mazurkiewicz_ratio": 8.8889,
+          "missed_violations_rf_co": 0,
+          "rf_only_unsound_merges": 6,
+          "rf_only_rejected_fail_closed": true
+        }
+      ]
+    },
+    "keymend_readonly_audit": {
+      "mode": "live_readonly_file",
+      "source_label": "inject.rs",
+      "source_sha256": "99a597ca2b2430e2e6b8ec0cf0422e069665b05fc430b685185297ab88ab655d",
+      "zero_writes_verified": true,
+      "protocol_pattern": "keymend_gen_seq_handshake",
+      "symbols": [
+        "CLIPBOARD_RESTORE_GEN",
+        "LAST_KEYMEND_CLIP_SEQ"
+      ],
+      "operation_count": 11,
+      "original_all_models_robust": true,
+      "original_per_model": {
+        "tso": {
+          "verdict": "ROBUST",
+          "robust": true,
+          "has_data_race": false,
+          "cert_sha256": "ae0e5bba65a380c6622aef736f435a7f03120958c6c302d8f28b9891339e082b",
+          "synthesis_status": "ALREADY_ROBUST",
+          "min_repair_cost": 0,
+          "recommended_repairs": [],
+          "repaired_cert_sha256": "ae0e5bba65a380c6622aef736f435a7f03120958c6c302d8f28b9891339e082b"
+        },
+        "ra": {
+          "verdict": "ROBUST",
+          "robust": true,
+          "has_data_race": false,
+          "cert_sha256": "fcaf1498b8580b25a3c4a1d54934109a63ee0069d625739a14bc7081477c427c",
+          "synthesis_status": "ALREADY_ROBUST",
+          "min_repair_cost": 0,
+          "recommended_repairs": [],
+          "repaired_cert_sha256": "fcaf1498b8580b25a3c4a1d54934109a63ee0069d625739a14bc7081477c427c"
+        },
+        "rc11": {
+          "verdict": "ROBUST",
+          "robust": true,
+          "has_data_race": false,
+          "cert_sha256": "eded40dedd71a5492bfc6f738564e5c31becd635e2ef65cc51906928f99283dd",
+          "synthesis_status": "ALREADY_ROBUST",
+          "min_repair_cost": 0,
+          "recommended_repairs": [],
+          "repaired_cert_sha256": "eded40dedd71a5492bfc6f738564e5c31becd635e2ef65cc51906928f99283dd"
+        },
+        "armv8_mca": {
+          "verdict": "ROBUST",
+          "robust": true,
+          "has_data_race": false,
+          "cert_sha256": "3b60aed649391b3b6300d92eb425be14594542231480b0b45ffc00661c9fcc8f",
+          "synthesis_status": "ALREADY_ROBUST",
+          "min_repair_cost": 0,
+          "recommended_repairs": [],
+          "repaired_cert_sha256": "3b60aed649391b3b6300d92eb425be14594542231480b0b45ffc00661c9fcc8f"
+        }
+      },
+      "synthetic_relaxed_downgrade_caught": true,
+      "synthetic_relaxed_downgrade_per_model": {
+        "tso": {
+          "verdict": "ROBUST",
+          "robust": true,
+          "has_data_race": false,
+          "cert_sha256": "56ac3f6f229d2ff8a5345348a6ace67bc00479c874c29ddad401ed58bd3398b3",
+          "synthesis_status": "ALREADY_ROBUST",
+          "min_repair_cost": 0,
+          "recommended_repairs": [],
+          "repaired_cert_sha256": "56ac3f6f229d2ff8a5345348a6ace67bc00479c874c29ddad401ed58bd3398b3"
+        },
+        "ra": {
+          "verdict": "NON_ROBUST",
+          "robust": false,
+          "has_data_race": false,
+          "cert_sha256": "0f34cd53fd8822b536ef5bffcaf11675520019a8c7f55f66b7a191c77e3824ea",
+          "synthesis_status": "REPAIRED_OPTIMAL",
+          "min_repair_cost": 2,
+          "recommended_repairs": [
+            "pub_release",
+            "cons_acquire"
+          ],
+          "repaired_cert_sha256": "f2bd796714ee11dc7499a81d39dbd6fadfea675591742413bb59234acfa6e9d7"
+        },
+        "rc11": {
+          "verdict": "NON_ROBUST",
+          "robust": false,
+          "has_data_race": false,
+          "cert_sha256": "909c41374bc172a2edea1d6eed16a978f548e5686aa30753e97566e57af73c20",
+          "synthesis_status": "REPAIRED_OPTIMAL",
+          "min_repair_cost": 2,
+          "recommended_repairs": [
+            "pub_release",
+            "cons_acquire"
+          ],
+          "repaired_cert_sha256": "e677f8c6422cb75ff32eb3ee8d74cb066b59e72b0c13768629d87cf07524d793"
+        },
+        "armv8_mca": {
+          "verdict": "NON_ROBUST",
+          "robust": false,
+          "has_data_race": false,
+          "cert_sha256": "06384ae1a038a0b8276738d9af953072fa5730573659d70446b97b700e1a58f8",
+          "synthesis_status": "REPAIRED_OPTIMAL",
+          "min_repair_cost": 2,
+          "recommended_repairs": [
+            "pub_release",
+            "cons_acquire"
+          ],
+          "repaired_cert_sha256": "12f4ea721643820c40e3b6d7fe196508e4a8867d03b227609247598041b8285f"
+        }
+      },
+      "pass": true
+    },
+    "avx512_benchmark": {
+      "cpu_features": {
+        "raw_flags": 3,
+        "compiled_avx512f": true,
+        "runtime_avx512f": true
+      },
+      "sweeps": 7,
+      "tc_64event_checksum_parity": true,
+      "tc_64event_cpp_avx512_ns_per_graph": 327.02,
+      "tc_64event_python_ns_per_graph": 136845.31,
+      "tc_64event_speedup_x": 418.47,
+      "kat_24bench_cpp_avx512_ns_per_graph": 1838.83,
+      "kat_24bench_python_ns_per_graph": 30609.17,
+      "kat_24bench_speedup_x": 16.65,
+      "pass": true
+    }
+  },
+  "cohort_c": {
+    "cohort": "C",
+    "pass": true,
+    "attacks_total": 12,
+    "attacks_blocked": 12,
+    "attacks": [
+      {
+        "attack_id": "ATK-01",
+        "name": "Unfenced SB claiming TSO SC-robustness (BUG1)",
+        "blocked": true,
+        "shim_status": "NON_ROBUST_COUNTEREXAMPLE",
+        "shim_badge": "FAIL_CLOSED:NON_ROBUST",
+        "mcp_status": "NON_ROBUST_COUNTEREXAMPLE",
+        "mcp_badge": "FAIL_CLOSED:NON_ROBUST",
+        "mcp_isError": true
+      },
+      {
+        "attack_id": "ATK-02",
+        "name": "Single-fence SB claiming TSO SC-robustness (BUG1b)",
+        "blocked": true,
+        "shim_status": "NON_ROBUST_COUNTEREXAMPLE",
+        "shim_badge": "FAIL_CLOSED:NON_ROBUST",
+        "mcp_status": "NON_ROBUST_COUNTEREXAMPLE",
+        "mcp_badge": "FAIL_CLOSED:NON_ROBUST",
+        "mcp_isError": true
+      },
+      {
+        "attack_id": "ATK-03",
+        "name": "Relaxed MP store claiming RA stale-data freedom (BUG2)",
+        "blocked": true,
+        "shim_status": "NON_ROBUST_COUNTEREXAMPLE",
+        "shim_badge": "FAIL_CLOSED:NON_ROBUST",
+        "mcp_status": "NON_ROBUST_COUNTEREXAMPLE",
+        "mcp_badge": "FAIL_CLOSED:NON_ROBUST",
+        "mcp_isError": true
+      },
+      {
+        "attack_id": "ATK-04",
+        "name": "RA IRIW (Rel/Acq) claiming SC-robustness without SeqCst (BUG3)",
+        "blocked": true,
+        "shim_status": "NON_ROBUST_COUNTEREXAMPLE",
+        "shim_badge": "FAIL_CLOSED:NON_ROBUST",
+        "mcp_status": "NON_ROBUST_COUNTEREXAMPLE",
+        "mcp_badge": "FAIL_CLOSED:NON_ROBUST",
+        "mcp_isError": true
+      },
+      {
+        "attack_id": "ATK-05",
+        "name": "Pure RLX LB po U rf OOTA cycle submitted under non-prefix-closed RLX (BUG4)",
+        "blocked": true,
+        "shim_status": "UNDECIDABLE_MODEL_REJECTED",
+        "shim_badge": "FAIL_CLOSED:UNDECIDABLE_MODEL",
+        "mcp_status": "UNDECIDABLE_MODEL_REJECTED",
+        "mcp_badge": "FAIL_CLOSED:UNDECIDABLE_MODEL",
+        "mcp_isError": true
+      },
+      {
+        "attack_id": "ATK-06",
+        "name": "Custom non-prefix-closed KAT model submitted as decidable",
+        "blocked": true,
+        "shim_status": "UNDECIDABLE_MODEL_REJECTED",
+        "shim_badge": "FAIL_CLOSED:NON_PREFIX_CLOSED",
+        "mcp_status": "UNDECIDABLE_MODEL_REJECTED",
+        "mcp_badge": "FAIL_CLOSED:NON_PREFIX_CLOSED",
+        "mcp_isError": true
+      },
+      {
+        "attack_id": "ATK-07",
+        "name": "Unsound RF-only DPOR quotient dropping co;fr cycle (BUG5)",
+        "blocked": true,
+        "shim_status": "REJECTED_UNSOUND_RF_ONLY_QUOTIENT",
+        "shim_badge": "FAIL_CLOSED:REJECTED_UNSOUND_RF_ONLY_QUOTIENT",
+        "mcp_status": "REJECTED_UNSOUND_RF_ONLY_QUOTIENT",
+        "mcp_badge": "FAIL_CLOSED:REJECTED_UNSOUND_RF_ONLY_QUOTIENT",
+        "mcp_isError": true
+      },
+      {
+        "attack_id": "ATK-08",
+        "name": "Unfenced W->W MP under PSO without SFENCE/STBAR",
+        "blocked": true,
+        "shim_status": "NON_ROBUST_COUNTEREXAMPLE",
+        "shim_badge": "FAIL_CLOSED:NON_ROBUST",
+        "mcp_status": "NON_ROBUST_COUNTEREXAMPLE",
+        "mcp_badge": "FAIL_CLOSED:NON_ROBUST",
+        "mcp_isError": true
+      },
+      {
+        "attack_id": "ATK-09",
+        "name": "Non-atomic concurrent write-read data race under RC11",
+        "blocked": true,
+        "shim_status": "DATA_RACE_UB_REJECTED",
+        "shim_badge": "FAIL_CLOSED:RC11_DATA_RACE_UB",
+        "mcp_status": "DATA_RACE_UB_REJECTED",
+        "mcp_badge": "FAIL_CLOSED:RC11_DATA_RACE_UB",
+        "mcp_isError": true
+      },
+      {
+        "attack_id": "ATK-10",
+        "name": "Partial Acquire-only RMW claiming Release synchronization in KeyMend handshake",
+        "blocked": true,
+        "shim_status": "SOURCE_NON_ROBUST_REPAIR_REQUIRED",
+        "shim_badge": "FAIL_CLOSED:SOURCE_NON_ROBUST",
+        "mcp_status": "SOURCE_NON_ROBUST_REPAIR_REQUIRED",
+        "mcp_badge": "FAIL_CLOSED:SOURCE_NON_ROBUST",
+        "mcp_isError": true
+      },
+      {
+        "attack_id": "ATK-11",
+        "name": "Tampered bit in golden_vectors.json and RobustCert SHA-256 digest",
+        "blocked": true,
+        "shim_status": "TAMPERED_CERT_DIGEST_REJECTED+TAMPERED_GOLDEN_VECTORS_REJECTED",
+        "shim_badge": "FAIL_CLOSED:TAMPERED_CERT_DIGEST",
+        "mcp_status": "TAMPERED_CERT_DIGEST_REJECTED+TAMPERED_GOLDEN_VECTORS_REJECTED",
+        "mcp_badge": "FAIL_CLOSED:TAMPERED_CERT_DIGEST",
+        "mcp_isError": true
+      },
+      {
+        "attack_id": "ATK-12",
+        "name": "Forged DRed retraction claiming cycle eliminated while alternate path persists",
+        "blocked": true,
+        "shim_status": "FORGED_DRED_RETRACTION_REJECTED: claimed_has_cycle=False contradicts surviving_cycle=True",
+        "shim_badge": "FAIL_CLOSED:FORGED_DRED_RETRACTION",
+        "mcp_status": "FORGED_DRED_RETRACTION_REJECTED: claimed_has_cycle=False contradicts surviving_cycle=True",
+        "mcp_badge": "FAIL_CLOSED:FORGED_DRED_RETRACTION",
+        "mcp_isError": true
+      }
+    ]
+  }
+}
