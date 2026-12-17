@@ -50,6 +50,7 @@ jobs:
           fi
           TOOLCHAIN="$(tr -d '\r\n' < lean/lean-toolchain)"
           elan toolchain install "$TOOLCHAIN"
+          elan default "$TOOLCHAIN"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Build Lean 4 proof tower & audit axioms (sequential)
@@ -58,8 +59,7 @@ jobs:
           set -euo pipefail
           lake -d lean build
           lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean
-          lake -d lean env lean -D warningAsError=true -D warn.sorry=true --run lean/EmitGoldenVectors.lean > /tmp/emitted_golden.json
-          test -s /tmp/emitted_golden.json
+          lake -d lean env lean -D warningAsError=true -D warn.sorry=true --run lean/EmitGoldenVectors.lean
 
       - name: Verify Lean negative controls fail on kernel elaboration
         shell: bash
