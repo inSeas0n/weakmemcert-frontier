@@ -1,5 +1,5 @@
 name = "weakmemcert"
-defaultTargets = ["WeakMemCert"]
+defaultTargets = ["WeakMemCert", "Challenge"]
 moreLeanArgs = [
   "-DwarningAsError=true",
   "-Dwarn.sorry=true",
@@ -9,3 +9,6 @@ moreLeanArgs = [
 
 [[lean_lib]]
 name = "WeakMemCert"
+
+[[lean_lib]]
+name = "Challenge"

@@ -1,0 +1,68 @@
+{
+  "schema_version": "palomar-comparator-v1",
+  "challenge_module": "Challenge",
+  "solution_module": "WeakMemCert",
+  "theorem_names": [
+    "WeakMemCert.reach_mono",
+    "WeakMemCert.acyclic_anti_mono",
+    "WeakMemCert.six_canonical_models_prefix_closed",
+    "WeakMemCert.checkCandidate_rejects_rlx",
+    "WeakMemCert.bug1_tso_sb_unfenced_weak_allowed",
+    "WeakMemCert.wm1_tso_sb_dual_fence_robust",
+    "WeakMemCert.bug2_rlx_mp_stale_data_allowed",
+    "WeakMemCert.wm2_rc11_mp_rel_acq_forbids_stale",
+    "WeakMemCert.bug3_ra_iriw_allowed_despite_rel_acq",
+    "WeakMemCert.wm3_rc11_seqcst_forbids_iriw",
+    "WeakMemCert.bug4_lb_has_po_rf_cycle",
+    "WeakMemCert.wm4_rc11_nta_forbids_lb",
+    "WeakMemCert.pso_mp_sfence_forbids_weak",
+    "WeakMemCert.rc11_data_race_rejected",
+    "WeakMemCert.wm5a_fence_lattice_monotone",
+    "WeakMemCert.wm5a_robustness_upward_closed",
+    "WeakMemCert.sb_dual_fence_cost_minimal",
+    "WeakMemCert.dred_equiv_full_tc",
+    "WeakMemCert.dred_zero_ghost_cycle",
+    "WeakMemCert.dred_alt_cycle_preserved",
+    "WeakMemCert.wm5b_rf_co_preserves_fr",
+    "WeakMemCert.wm5b_rf_co_preserves_sc_acyclic",
+    "WeakMemCert.wm5b_rf_co_preserves_kat_consistency",
+    "WeakMemCert.bug5_rf_only_overcoarsening_refutation",
+    "WeakMemCert.bug5_abstract_rf_only_does_not_determine_fr",
+    "WeakMemCert.inhabitation_wm5a_monotone",
+    "WeakMemCert.inhabitation_keymend_handshake",
+    "WeakMemCert.golden_vectors_all_pass"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true,
+  "lake_dir": "lean",
+  "lean_toolchain": "leanprover/lean4:v4.37.0",
+  "challenge_file": "lean/Challenge.lean",
+  "comparator_hash": "f68ccb73d86b777eaec4d915ea043e7b7f2d43e3756c333f938b12e371bd65c2",
+  "file_sha256": {
+    "lean/Challenge.lean": "5aa5a638200891520f444bed10ab8dc236081e98e8784a57d2698aac335734f2",
+    "lean/WeakMemCert.lean": "555666ac920411b2f909a5ac7f1e3a4238c069010ca47c5c6e2b44d7b0571cff",
+    "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
+    "lean/lakefile.toml": "2413df5b1e74d779b515ff22a9320ccac0b784d68fc4c85672dc84c06321e00a",
+    "lean/lake-manifest.json": "b557ef50699212cc12af3f2b207d6e6115ce95433fd48172463d1ac6f63020b4"
+  },
+  "paranoid_kernel_receipt": {
+    "lean_check_level": "KERNEL_PARANOID",
+    "kernels_passed": [
+      "con-leche",
+      "con-ron",
+      "lean-kernel-challenge",
+      "leanchecker-paranoid",
+      "nanoda_bin"
+    ],
+    "kernels_skipped": [
+      "lean4lean:incompatible_olean_header_v4.37.0"
+    ],
+    "paranoid_theorems_checked": 28,
+    "note": "100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide, 0 Classical.choice, 0 Quot.sound; 27 zero-axiom [] and 1 [propext]-only); full NDJSON export of all 28 Challenge.lean theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "verify_command": "agy-verify publish-audit --repo weakmemcert-frontier --paranoid --palomar-ready --pretty"
+  }
+}

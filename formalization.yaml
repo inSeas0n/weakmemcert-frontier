@@ -1,0 +1,291 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "WeakMemCert: Proof-Carrying KAT Weak-Memory SC-Robustness Verifier, Coarser-DPOR Explorer & Minimal-Fence Synthesizer"
+  description: >-
+    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib) formalization proving all five proof-tower
+    modules (62 audited positive public theorems, 28 curated headline theorems in
+    lean/Challenge.lean, 61/62 zero-axiom [] and 1/62 [propext]-only, 0 Classical.choice,
+    0 Quot.sound, 0 sorryAx, 0 native_decide): KAT prefix-closed execution graphs, relational
+    monotonicity/anti-monotonicity, 6 canonical prefix-closed memory models (TSO, PSO, RA, RC11,
+    ARMv8-MCA, OCaml) and fail-closed rejection of non-prefix-closed RLX (T1), canonical
+    weak-memory robustness laws WM1-WM4 and explicit counterexample refutations BUG1-BUG4 plus
+    PSO W->W SFENCE, RC11 non-atomic data-race rejection, OCaml 5 atomic restoration, and
+    Acquire-only RMW refusal (T2), WM5a universal fence-lattice monotonicity, SC-robustness
+    upward-closedness, minimal cut-set optimality, and SB dual-fence cost minimality (T3),
+    O(Delta) decremental DRed over-delete safety, exact full-TC equivalence, zero-ghost-cycle
+    soundness, and alternate-cycle survival (T4), WM5b coarser (RF, CO) DPOR quotient soundness
+    preserving fr, eco, SC-acyclicity, and KAT consistency alongside constructive and abstract
+    BUG5 RF-only over-coarsening refutations (T5), and constructive non-vacuity inhabitation
+    witnesses plus the 24-case executable golden-vector suite shared across 4-way semantic-fidelity
+    refinement (T6). Restated and axiom-pinned in lean/Challenge.lean (28 audited theorems: 27
+    zero-axiom [] and 1 [propext]-only), independently replayed end-to-end across 5 kernels
+    (Lean 4.37.0, leanchecker-paranoid, nanoda_bin, con-leche, con-ron) and paired with 10/10
+    failing kernel negative controls (lean/neg/).
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "MIT AND CC0-1.0"
+
+classification:
+  arxiv:
+    - "cs.PL"
+    - "cs.LO"
+    - "cs.DC"
+  msc2020:
+    - "68Q60"
+    - "68V15"
+    - "68Q85"
+    - "68N30"
+
+sources:
+  - title: "WeakMemCert: Proof-Carrying KAT Weak-Memory SC-Robustness Verification, Coarser (RF, CO) DPOR Exploration, O(Delta) DRed Cycle Retraction, and Exact Minimal-Fence Synthesis"
+    authors:
+      - "Jordan D. Endres"
+    id: "https://doi.org/10.5281/zenodo.25314320"
+    type: "article"
+    location: "Section 2 (Formal Theory: Five-Module Pure-Init Lean 4.37.0 Proof Tower and Table 1)"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: "Concept DOI: https://doi.org/10.5281/zenodo.25314319; manuscript source at paper/main.tex."
+
+related_formalizations:
+  - id: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+    note: >-
+      Structural alignment with Patrick Hayden's Palomar minimal-import Challenge.lean,
+      formalization.yaml (v0.4), and comparator.json verification convention (arXiv:2611.21749);
+      mathematically independent weak-memory concurrency verification development using Pure-Init
+      Lean 4.37.0 with zero Mathlib.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon xHigh"
+      framework: "Antigravity"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning, 10/10 kernel negative controls, 21/21 Z3 symbolic checks, and agy-verify 5-kernel replay"
+      cost:
+        hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
+  notes: >-
+    Research direction, proof architecture, and verification gates were directed and reviewed by
+    Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; all Lean 4.37.0 theorems,
+    negative controls, Z3 symbolic proofs, and independent external kernel replays
+    (leanchecker-paranoid, nanoda_bin, con-leche, con-ron) were independently machine-checked.
+    Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or
+    officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature
+    Portfolio.
+
+status:
+  scope: >-
+    Covers 9 positive Pure-Init Lean 4.37.0 files (5 core proof modules under lean/WeakMemCert/,
+    WeakMemCert.lean umbrella, Challenge.lean, VerifyAxioms.lean, plus EmitGoldenVectors.lean;
+    62 audited positive public theorems total, 0 sorry, 0 Mathlib) and 10 failing kernel negative
+    controls (lean/neg/neg_01..neg_10.lean). The minimal-import lean/Challenge.lean audits 28
+    curated headline theorems spanning all five modules (27 zero-axiom [], 1 [propext]-only;
+    0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+  challenge_file: "lean/Challenge.lean"
+  verification_command: "lake -d lean build && agy-verify publish-audit --repo weakmemcert-frontier --paranoid --palomar-ready --pretty"
+  main_results:
+    - declaration: "WeakMemCert.reach_mono"
+      file: "lean/WeakMemCert/KATMemoryCore.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.acyclic_anti_mono"
+      file: "lean/WeakMemCert/KATMemoryCore.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.six_canonical_models_prefix_closed"
+      file: "lean/WeakMemCert/KATMemoryCore.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.checkCandidate_rejects_rlx"
+      file: "lean/WeakMemCert/KATMemoryCore.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.bug1_tso_sb_unfenced_weak_allowed"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.wm1_tso_sb_dual_fence_robust"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.bug2_rlx_mp_stale_data_allowed"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.wm2_rc11_mp_rel_acq_forbids_stale"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.bug3_ra_iriw_allowed_despite_rel_acq"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.wm3_rc11_seqcst_forbids_iriw"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.bug4_lb_has_po_rf_cycle"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.wm4_rc11_nta_forbids_lb"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.pso_mp_sfence_forbids_weak"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.rc11_data_race_rejected"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.wm5a_fence_lattice_monotone"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.wm5a_robustness_upward_closed"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.sb_dual_fence_cost_minimal"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.dred_equiv_full_tc"
+      file: "lean/WeakMemCert/DRedCycleSoundness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.dred_zero_ghost_cycle"
+      file: "lean/WeakMemCert/DRedCycleSoundness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.dred_alt_cycle_preserved"
+      file: "lean/WeakMemCert/DRedCycleSoundness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.wm5b_rf_co_preserves_fr"
+      file: "lean/WeakMemCert/CoarserDPORQuotient.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.wm5b_rf_co_preserves_sc_acyclic"
+      file: "lean/WeakMemCert/CoarserDPORQuotient.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.wm5b_rf_co_preserves_kat_consistency"
+      file: "lean/WeakMemCert/CoarserDPORQuotient.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.bug5_rf_only_overcoarsening_refutation"
+      file: "lean/WeakMemCert/CoarserDPORQuotient.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.bug5_abstract_rf_only_does_not_determine_fr"
+      file: "lean/WeakMemCert/CoarserDPORQuotient.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.inhabitation_wm5a_monotone"
+      file: "lean/WeakMemCert/InhabitationAndRefinement.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.inhabitation_keymend_handshake"
+      file: "lean/WeakMemCert/InhabitationAndRefinement.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "WeakMemCert.golden_vectors_all_pass"
+      file: "lean/WeakMemCert/InhabitationAndRefinement.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    All 28 audited headline theorems in lean/Challenge.lean (and all 62 positive theorems across
+    the 5 modules) are 100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide,
+    0 bv_decide, 0 grind, 0 Classical.choice, 0 Quot.sound), with 27/28 zero-axiom [] and 1/28
+    [propext]-only (bug5_abstract_rf_only_does_not_determine_fr). Symbolic Z3 5.5.0 anti-vacuity
+    and CEGIS minimal-fence synthesis checks (21/21 in proofs/symbolic/verify_weakmemcert_z3.py),
+    C++20/AVX-512F 64-event bitset transitive-closure speedups (418.47x), live C++20 <atomic>
+    x86-TSO hardware litmus runs (3,878/40,000 weak SB outcomes vs 0/40,000 repaired), DPOR
+    workloads (up to 8.89x reduction), read-only Rust atomic auditing, and 12/12 red-team attacks
+    are separately verified and SHA-256 pinned in artifacts/phase1_report.json and not claimed as
+    Lean theorems.
+
+review:
+  status: "author-verified"
+  notes: >-
+    Verified end-to-end via Pure-Init Lean 4.37.0 Lake build (0 sorry, -D warningAsError=true
+    -D warn.sorry=true), strict Challenge.lean #guard_msgs exact axiom pinning (28/28 theorems
+    strictly <= {propext}, 0 Classical.choice, 0 Quot.sound, 0 sorryAx), full 62/62
+    VerifyAxioms.lean gate, isolated temp-file T2-HN1 axiom-pollution rejection test, 10/10
+    failing kernel negative controls (lean/neg/neg_01..neg_10.lean), targeted CPU-only pytest
+    phase-0 suite (0 B GPU), and agy-verify publish-audit --paranoid --palomar-ready --check-ux
+    passing all 5 kernels (lean-kernel-challenge, leanchecker-paranoid, nanoda_bin, con-leche,
+    con-ron).
+
+alignment:
+  namespace: "WeakMemCert"
+  statements:
+    - source: "Paper Theorem 1 (Prefix-Closed KAT Guard & Relational Anti-Monotonicity)"
+      lean: "WeakMemCert.{reach_mono,acyclic_anti_mono,six_canonical_models_prefix_closed,checkCandidate_rejects_rlx}"
+      file: "lean/WeakMemCert/KATMemoryCore.lean"
+      status: "Proved"
+    - source: "Paper Theorem 2a (Weak-Memory Robustness Laws WM1-WM4, BUG1-BUG4, PSO & RC11 DRF)"
+      lean: "WeakMemCert.{bug1_tso_sb_unfenced_weak_allowed,wm1_tso_sb_dual_fence_robust,bug2_rlx_mp_stale_data_allowed,wm2_rc11_mp_rel_acq_forbids_stale,bug3_ra_iriw_allowed_despite_rel_acq,wm3_rc11_seqcst_forbids_iriw,bug4_lb_has_po_rf_cycle,wm4_rc11_nta_forbids_lb,pso_mp_sfence_forbids_weak,rc11_data_race_rejected}"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      status: "Proved"
+    - source: "Paper Theorem 2b (WM5a Fence-Lattice Monotonicity, Upward-Closedness & Cost Minimality)"
+      lean: "WeakMemCert.{wm5a_fence_lattice_monotone,wm5a_robustness_upward_closed,sb_dual_fence_cost_minimal}"
+      file: "lean/WeakMemCert/RobustnessAndFences.lean"
+      status: "Proved"
+    - source: "Paper Theorem 3a (O(Delta) Decremental DRed Equivalence, Zero-Ghost & Alternate-Cycle Survival)"
+      lean: "WeakMemCert.{dred_equiv_full_tc,dred_zero_ghost_cycle,dred_alt_cycle_preserved}"
+      file: "lean/WeakMemCert/DRedCycleSoundness.lean"
+      status: "Proved"
+    - source: "Paper Theorem 3b (WM5b Coarser (RF, CO) DPOR Quotient & BUG5 RF-Only Refutation)"
+      lean: "WeakMemCert.{wm5b_rf_co_preserves_fr,wm5b_rf_co_preserves_sc_acyclic,wm5b_rf_co_preserves_kat_consistency,bug5_rf_only_overcoarsening_refutation,bug5_abstract_rf_only_does_not_determine_fr}"
+      file: "lean/WeakMemCert/CoarserDPORQuotient.lean"
+      status: "Proved"
+    - source: "Section 2 / Table 1 (Constructive Non-Vacuity Inhabitation & 24-Case Golden-Vector Refinement)"
+      lean: "WeakMemCert.{inhabitation_wm5a_monotone,inhabitation_keymend_handshake,golden_vectors_all_pass}"
+      file: "lean/WeakMemCert/InhabitationAndRefinement.lean"
+      status: "Proved"
