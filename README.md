@@ -1,3 +1,15 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+    <img alt="weakmemcert-frontier — Verified Results Overview" src="assets/hero-light.svg" width="100%">
+  </picture>
+</p>
+
+<!-- fleet:constellation:start -->
+> **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar III · Formal & Tools](https://jordanendres.com/systems#math-abstract) · `Systems & Hardware Verifiers` · Related: [`kernelguard-frontier`](https://github.com/inSeas0n/kernelguard-frontier) · [`bpfcert-frontier`](https://github.com/inSeas0n/bpfcert-frontier) · [`costcert-frontier`](https://github.com/inSeas0n/costcert-frontier) · [`dred-egglog`](https://github.com/inSeas0n/dred-egglog) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
+<!-- fleet:constellation:end -->
+
 # WeakMemCert (`v1.0.0`)
 
 **Proof-Carrying KAT Weak-Memory SC-Robustness Verifier, Coarser-DPOR Explorer & Minimal-Fence Synthesizer**
@@ -50,68 +62,36 @@ Measured on Windows x86-64 (AMD Ryzen 7 9800X3D with runtime AVX-512F, MSVC VS 2
 - **Golden-Vector 4-Way Parity:** `24 / 24` KAT cases, `3 / 3` `DRed` cases, `1 / 1` `BUG5` case, `4 / 4` `SB` fence-opt cases, `0` mismatches; raw LF SHA-256 `df832da4f6cfbcbf32609acc8caa22a3ad7bf0f775eb79d946fdf53375f4b35c` identical across Lean `4.37.0`, Python, and C++20 DLL.
 - **Litmus & Lock-Free Synthesis:** `24 / 24` pass across `14` protocols and `6` KAT models, with `100%` C++20/AVX-512F `cert_sha256` match and verified standalone Lean `4.37.0` certificate (`0` disallowed axioms).
 
-### Cohort B — Coarser-DPOR Ratios, Read-Only Rust Audit & Quiescent AVX-512F Speedup
+### Cohort B & C Highlights
 
-| DPOR Workload | Linearizations | Mazurkiewicz | Coarser `(RF, FR, CO_active)` | Reduction Ratio | Missed Violations | `RF`-Only Unsound Merges |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `W5_R1_Overwrite` | `720` | `720` | `81` | **`8.8889x`** | `0` | `6` (rejected) |
-| `W4_R1_Overwrite` | `120` | `120` | `33` | **`3.6364x`** | `0` | `5` (rejected) |
-| `W3_R1_SameLoc` | `24` | `24` | `13` | **`1.8462x`** | `0` | `4` (rejected) |
-| `MP_MultiWriter` | `30` | `9` | `8` | **`1.125x`** | `0` | `4` (rejected) |
-| `W2_R2_SameLoc` | `24` | `18` | `17` | `1.0588x` | `0` | `9` (rejected) |
-| `2Plus2W_TwoLoc` | `6` | `3` | `3` | `1.0x` | `0` | `1` (rejected) |
-| `SB_TwoThreads` | `6` | `3` | `3` | `1.0x` | `0` | `0` |
-
-- **Read-Only Live Rust Atomic Audit (`inject.rs`, `11` atomic operations across `CLIPBOARD_RESTORE_GEN` & `LAST_KEYMEND_CLIP_SEQ`, `zero_writes_verified = true`):** Certified SC-robust under `TSO`, `RA`, `RC11`, and `ARMv8-MCA` as written; an in-memory synthetic `Ordering::Relaxed` downgrade fails closed across `RA`/`RC11`/`ARMv8-MCA` and synthesizes the minimal cost-`2` repair (`pub_release` + `cons_acquire`).
-- **Quiescent Ryzen 7 9800X3D AVX-512F vs. Pure-Python Speedup (median of `7` sweeps, `100%` 64×64 matrix parity):**
-  - 64-Event Bitset Transitive Closure (`32` graphs): **`327.02 ns/graph`** (C++20/AVX-512F) vs. **`136,845.31 ns/graph`** (Python) — **`418.47x` speedup**.
-  - 24-Benchmark Full KAT Evaluation: **`1,838.83 ns/graph`** (C++20/AVX-512F) vs. **`30,609.17 ns/graph`** (Python) — **`16.65x` speedup**.
-
-### Cohort C — `12 / 12` Adversarial Red-Team Matrix (Drop-In Shim & MCP Adapter)
-
-All `12 / 12` adversarial attacks (`ATK-01` unfenced `SB` `TSO`, `ATK-02` 1-fence `SB` `TSO`, `ATK-03` relaxed `MP` `RA`, `ATK-04` `RA` `IRIW` without `SeqCst`, `ATK-05` `RLX` `LB`/`OOTA` cycle, `ATK-06` custom non-prefix-closed KAT model, `ATK-07` unsound `RF`-only DPOR quotient `BUG5`, `ATK-08` unfenced `W→W` `MP` under `PSO`, `ATK-09` `RC11` non-atomic data race, `ATK-10` partial `Acquire`-only RMW claiming `Release`, `ATK-11` 1-bit tampered `RobustCert` SHA-256 and `golden_vectors.json`, `ATK-12` forged `DRed` retraction hiding a surviving cycle) fail closed (`accepted = false`, `FAIL_CLOSED:*` badge, MCP `isError = true`) across **both** the drop-in shim and the MCP JSON-RPC 2.0 adapter.
+- **Coarser-DPOR Quotienting:** Up to **`8.89×`** state-space reduction (`W5_R1_Overwrite`: `720 -> 81`, `0` missed violations), rejecting all unsound `RF`-only merges (`BUG5`).
+- **Quiescent C++20 / AVX-512F Native Core:** **`418.47×`** transitive-closure speedup (`327.02 ns/graph`) and **`16.65×`** full 24-benchmark KAT evaluation speedup (`100%` 64×64 parity).
+- **Read-Only Rust Atomic Audit (`inject.rs`):** `11` atomic operations certified SC-robust across `TSO`/`RA`/`RC11`/`ARMv8-MCA` with `0` host writes; synthetic `Relaxed` downgrade fails closed with minimal cost-`2` repair.
+- **Cohort C Adversarial Red-Team:** `12 / 12` attacks (`ATK-01`..`ATK-12`) blocked fail-closed across both drop-in shim and MCP JSON-RPC 2.0 adapter.
+- Full DPOR ratios, red-team attack breakdown, and native build commands: [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
 
 ---
 
-## Reproduction Commands
+## Quick Verification
 
-```powershell
-# Strictly 0 B GPU environment
-$env:CUDA_VISIBLE_DEVICES = '-1'
-$env:HIPPO_TELEMETRY = '0'
-$env:CONNECTOME_DISABLE_LEDGER = '1'
-$env:PYTHONUTF8 = '1'
-
-# 1. Install Python dependencies (Python 3.14 + uv)
-uv sync --python 3.14
-
-# 2. Pure-Init Lean 4.37.0 build, axiom audit, golden vectors & 10 negative controls (sequential!)
-lake -d lean build WeakMemCert
-lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean
-lake -d lean env lean -D warningAsError=true -D warn.sorry=true --run lean/EmitGoldenVectors.lean
-
-# 3. Standalone Z3 symbolic proof suite (21/21 checks)
+```bash
+export CUDA_VISIBLE_DEVICES=-1 PYTHONUTF8=1
+uv sync
+lake -d lean build WeakMemCert && lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean
 uv run --no-sync python proofs/symbolic/verify_weakmemcert_z3.py
-
-# 4. Compile zero-dep C++20/AVX-512F DLL & live <atomic> litmus runner (VS 2022 BuildTools)
-cmd /c '"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat" >nul && cl /nologo /O2 /EHsc /arch:AVX512 /fp:precise /std:c++20 /LD /W3 csrc\weakmemcert_core.cpp /Fe:artifacts\build\weakmemcert_core.dll /Fo:artifacts\build\weakmemcert_core.obj && cl /nologo /O2 /EHsc /arch:AVX512 /fp:precise /std:c++20 /W3 csrc\litmus_runner.cpp /Fe:artifacts\build\litmus_runner.exe /Fo:artifacts\build\litmus_runner.obj'
-
-# 5. Run all 3 benchmark & red-team cohorts -> artifacts/phase1_report.json
-uv run --no-sync python -m bench.run_all_cohorts --litmus-iters 40000
-
-# 6. Full test, lint, and static typecheck suite
 uv run --no-sync pytest -v
-uv run --no-sync ruff check
-uv run --no-sync ty check
 ```
+
+See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for the native C++20/AVX-512F + `<atomic>` litmus build and full 3-cohort harness.
 
 ---
 
 ## Authorship, Licensing & Non-Affiliation Disclaimer
 
 - **Author:** Jordan D. Endres (Independent Researcher, ORCID: [0009-0007-1081-324X](https://orcid.org/0009-0007-1081-324X))
+- **AI Assistance:** Built with AI engineering assistance from **Gemini 4 Neon xHigh**; all Lean `4.37.0` proofs, Z3 symbolic checks, C++20/AVX-512F kernels, and live `<atomic>` litmus invariants are mechanically verified.
 - **Code License:** MIT License — see [LICENSE](LICENSE)
 - **Proofs, Golden Vectors & Benchmark Data License:** CC0 1.0 Universal — see [LICENSE-DATA-CC0](LICENSE-DATA-CC0)
 - **Citation:** See [CITATION.cff](CITATION.cff) and [codemeta.json](codemeta.json)
 
-*Disclaimer:* This is an independent research project by Jordan D. Endres. It is not affiliated with, endorsed by, sponsored by, or developed in collaboration with Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
+> **Affiliation Disclaimer:** This work is independent research by Jordan D. Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.

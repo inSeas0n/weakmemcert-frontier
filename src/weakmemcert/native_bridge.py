@@ -9,6 +9,7 @@ from __future__ import annotations
 import ctypes
 import json
 import os
+import shutil
 import subprocess
 from functools import lru_cache
 from pathlib import Path
@@ -101,10 +102,57 @@ def _find_vcvars64() -> Path:
 
 
 def build_native_binaries(root: Path | None = None) -> tuple[Path, Path]:
-    """Compile zero-dep C++20/AVX-512F DLL and live <atomic> litmus runner via MSVC."""
+    """Compile zero-dep C++20 shared library and live <atomic> litmus runner (MSVC or g++)."""
     base = root or repo_root()
     build_dir = base / "artifacts" / "build"
     build_dir.mkdir(parents=True, exist_ok=True)
+    if os.name != "nt":
+        compiler = shutil.which("g++") or shutil.which("clang++")
+        if not compiler:
+            raise RuntimeError("No C++20 compiler found (g++/clang++)")
+        dll_out = default_dll_path(base)
+        exe_out = default_litmus_exe_path(base)
+        p1 = subprocess.run(
+            [
+                compiler,
+                "-O2",
+                "-std=c++20",
+                "-shared",
+                "-fPIC",
+                str(base / "csrc" / "weakmemcert_core.cpp"),
+                "-o",
+                str(dll_out),
+            ],
+            cwd=str(base),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if p1.returncode != 0:
+            raise RuntimeError(
+                f"POSIX core build failed (rc={p1.returncode}):\n{p1.stdout}\n{p1.stderr}"
+            )
+        p2 = subprocess.run(
+            [
+                compiler,
+                "-O2",
+                "-std=c++20",
+                "-pthread",
+                str(base / "csrc" / "litmus_runner.cpp"),
+                "-o",
+                str(exe_out),
+            ],
+            cwd=str(base),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if p2.returncode != 0:
+            raise RuntimeError(
+                f"POSIX litmus_runner build failed (rc={p2.returncode}):\n"
+                f"{p2.stdout}\n{p2.stderr}"
+            )
+        return dll_out, exe_out
     vcvars = _find_vcvars64()
 
     cmd_str = (
