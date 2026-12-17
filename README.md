@@ -19,6 +19,7 @@
 [![Lean 4.37.0](https://img.shields.io/badge/Lean-4.37.0%20Pure--Init-green.svg)](lean/lean-toolchain)
 [![CPU Only](https://img.shields.io/badge/GPU-0%20B%20Strict%20CPU-informational.svg)](#reproduction-commands)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25314320.svg)](https://doi.org/10.5281/zenodo.25314320)
 `WeakMemCert` unifies prefix-closed **Kleene Algebra with Tests (KAT)** weak-memory robustness verification ([arXiv:2611.22663](https://arxiv.org/abs/2611.22663)), **coarser DPOR equivalence quotienting** ([arXiv:2611.18069](https://arxiv.org/abs/2611.18069)), $O(\Delta)$ decremental **`DRed` bad-cycle retraction**, **Z3 Optimize exact minimum-cost fence / atomic-ordering synthesis**, and **4-way semantic-fidelity refinement** ([arXiv:2610.08144](https://arxiv.org/abs/2610.08144)) into a zero-GPU, zero-TCB proof-carrying concurrency verification stack.
 
 ---

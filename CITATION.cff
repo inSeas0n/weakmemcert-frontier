@@ -4,6 +4,14 @@ type: software
 title: "WeakMemCert: Proof-Carrying KAT Weak-Memory SC-Robustness Verifier, Coarser-DPOR Explorer & Minimal-Fence Synthesizer"
 version: "1.0.0"
 date-released: "2026-12-16"
+doi: "10.5281/zenodo.25314320"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25314320"
+    description: "Zenodo archival DOI for v1.0.0"
+  - type: doi
+    value: "10.5281/zenodo.25314319"
+    description: "Zenodo concept DOI representing all versions (latest release)"
 authors:
   - family-names: "Endres"
     given-names: "Jordan D."
