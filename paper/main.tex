@@ -1,0 +1,353 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[9pt,letterpaper]{article}
+\usepackage[nature]{jdendres-report}
+\usepackage{tikz}
+
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+\jdCategory{WEAK-MEMORY CONCURRENCY VERIFICATION \& LEAN 4 FORMAL CERTIFICATION}
+\jdVersion{v1.0.0}
+\jdDate{December 16, 2026}
+\jdVerify{62 Lean~4.37.0 Thms $\cdot$ 61 Zero-Axiom $\cdot$ 10 Neg.\ Controls}
+\jdLicense{MIT / CC0-1.0 / CC-BY-4.0}
+\jdMetric{418.47$\times$ AVX-512 $\cdot$ 8.89$\times$ DPOR $\cdot$ 24/24 Minimal Fences}
+\jdRunningTitle{WeakMemCert: Proof-Carrying KAT Weak-Memory SC-Robustness}
+\jdRepo{https://github.com/inSeas0n/weakmemcert-frontier}{github.com/inSeas0n/weakmemcert-frontier}
+\jdDoi{https://doi.org/10.5281/zenodo.25314320}{10.5281/zenodo.25314320}
+\jdWeb{https://jordanendres.com}{jordanendres.com}
+\jdTitle{WeakMemCert: Proof-Carrying KAT Weak-Memory SC-Robustness Verification, Coarser (RF, CO) DPOR Exploration, O($\Delta$) DRed Cycle Retraction, and Exact Minimal-Fence Synthesis}
+\jdSummary{Verifying that lock-free concurrent algorithms behave identically under relaxed hardware and language memory models as under Sequential Consistency (SC) confronts three coupled barriers: model-specific stateless checkers duplicate unsoundness across architectures and silently admit non-prefix-closed undecidable models, classical Mazurkiewicz Dynamic Partial-Order Reduction (DPOR) explodes on write-heavy contention while naive reads-from-only coarsening drops coherence cycles, and fence-insertion tools lack zero-TCB machine-checkable proof certificates tied to real silicon execution. Here we present \textbf{WeakMemCert} (\texttt{v1.0.0}), a strictly CPU-only (\texttt{0~B} GPU) proof-carrying weak-memory robustness verifier, decremental cycle engine, coarser-DPOR explorer, and exact minimal-cost fence synthesizer spanning six prefix-closed Kleene Algebra with Tests (KAT) memory models (\texttt{TSO}, \texttt{PSO}, \texttt{RA}, \texttt{RC11}, \texttt{ARMv8-MCA}, and \texttt{OCaml}) plus a fail-closed undecidability gate for non-prefix-closed \texttt{RLX}. A five-module Pure-\texttt{Init} Lean~4.37.0 proof tower (\texttt{62} audited public theorems, \texttt{61/62} depending on the empty axiom set \texttt{[]}, \texttt{1/62} on \texttt{[propext]}, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}, \texttt{10/10} failing kernel negative controls) alongside \texttt{21/21} Z3~5.5.0 symbolic checks mechanizes \texttt{WM1}--\texttt{WM5b}, \texttt{O($\Delta$)} \texttt{DRed} bad-cycle retraction, and \texttt{(RF, CO)} quotient soundness while refuting \texttt{BUG1}--\texttt{BUG5}. Across \texttt{4}-way semantic-fidelity refinement (Lean~4.37.0, compiled C++20/\texttt{AVX-512F} DLL, Python/Z3, and live compiled C++20 \texttt{<atomic>} x86-TSO litmus execution observing \texttt{3,878/40,000} weak store-buffering outcomes vs.\ \texttt{0/40,000} after certified repair), WeakMemCert passes \texttt{24/24} synthesis benchmarks across \texttt{14} protocols, achieves up to \texttt{8.89$\times$} DPOR state reduction (\texttt{0} missed violations), accelerates 64-event transitive closure by \texttt{418.47$\times$} (\texttt{327.02~ns/graph}), audits real Rust atomics (\texttt{inject.rs}) read-only, and blocks \texttt{12/12} red-team attacks.}
+
+\begin{document}
+\jdMakeTitle
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\naturefullwidth]{assets/fig1_weakmemcert_hybrid.pdf}
+  \jdcaptiontwo{Prefix-closed KAT weak-memory robustness architecture, coarser \texttt{(RF, CO)} DPOR scaling, and quiescent C++20/\texttt{AVX-512F} graph acceleration.}{\textbf{a}, Nano Banana~3 studio plate of three concurrent thread timelines bearing memory-event spheres intersected by translucent emerald and violet memory-fence barriers, flowing left-to-right into WeakMemCert's three verified stages: the six-model prefix-closed KAT and \texttt{O($\Delta$)} \texttt{DRed} bitset core (\texttt{418.47$\times$} \texttt{AVX-512F} transitive closure at \texttt{327.02~ns/graph}), coarser \texttt{(RF, CO)} DPOR quotienting (\texttt{8.89$\times$} reduction, \texttt{0} \texttt{BUG5} merges) paired with Z3 minimal-cost fence synthesis (\texttt{24/24} benchmarks), and the 5-module Pure-\texttt{Init} Lean~4.37.0 proof tower (\texttt{62} audited theorems, \texttt{61} zero-axiom, \texttt{10/10} negative controls, 4-way parity including live \texttt{<atomic>} litmus runs). \textbf{b}, Coarser \texttt{(RF, CO)} DPOR state-space reduction across four multi-writer workloads (\texttt{MP\_MW}, \texttt{W3\_R1}, \texttt{W4\_R1}, \texttt{W5\_R1}), compressing \texttt{720} linearizations and \texttt{720} Mazurkiewicz traces on \texttt{W5\_R1\_Overwrite} down to \texttt{81} equivalence classes (\texttt{8.89$\times$}) with \texttt{0} missed SC violations while rejecting all unsound \texttt{RF}-only merges. \textbf{c}, Quiescent AMD Ryzen~7 9800X3D median latency ($\log_{10}\,\mathrm{ns/graph}$, 7 sweeps, \texttt{0} parity errors): C++20/\texttt{AVX-512F} cuts 64-event transitive closure from \texttt{136.85\,$\mu$s} to \texttt{327.02~ns} (\texttt{418.47$\times$}) and full 24-benchmark KAT evaluation from \texttt{30.61\,$\mu$s} to \texttt{1.84\,$\mu$s} (\texttt{16.65$\times$}).}
+  \label{fig:wmc_hero}
+\end{figure*}
+
+% ============================================================================
+\section{Introduction: Weak-Memory Robustness, DPOR Explosion, and TCB Fragility}
+\label{sec:intro}
+% ============================================================================
+
+Modern multicore processors (x86-TSO, SPARC-PSO, ARMv8-MCA) and language-level concurrency specifications (C++11/RC11, Release--Acquire, OCaml~5) permit store buffering, write-to-write reordering, and non-multi-copy-atomic visibility to hide memory latency \cite{sewell2010x86tso,lahav2017rc11,pulte2018armv8}. Because programmers reason primarily under Sequential Consistency (SC), the gold-standard correctness criterion for lock-free algorithms is \emph{SC-robustness}: every execution admissible under weak memory model $\mathcal{M}$ produces an observable trace already admissible under SC \cite{bouajjani2013checking,lahav2020robustness}. Yet building a practical, formally trustworthy robustness verifier and fence synthesizer faces three coupled obstacles:
+
+\begin{enumerate}
+  \item \textbf{Model fragmentation and undecidability leaks:} Hand-coded model checkers duplicate axiom encodings across \texttt{TSO}, \texttt{PSO}, \texttt{RA}, \texttt{RC11}, \texttt{ARMv8-MCA}, and \texttt{OCaml}. Worse, recent Kleene Algebra with Tests (KAT) characterizations of weak-memory robustness \cite{katweakmem2026} establish that decidable relational checking hinges on \emph{prefix-closedness} of preserved program order; feeding a non-prefix-closed relaxed model (\texttt{RLX} permitting out-of-thin-air \texttt{po} $\cup$ \texttt{rf} cycles) into an unguarded checker silently produces unsound verdicts.
+  \item \textbf{DPOR state explosion versus unsound \texttt{RF}-only coarsening:} Classical Mazurkiewicz-trace Dynamic Partial-Order Reduction (DPOR) treats any two conflicting writes to the same location as non-commuting, producing $n!$ equivalence classes on $n$-writer overwrite workloads \cite{flanagan2005dpor,abdulla2014optimal}. Conversely, aggressive coarsening that quotients executions solely by reads-from (\texttt{RF}) drops coherence-order (\texttt{CO}) and from-reads (\texttt{FR}) edges, silently merging a consistent SC execution with a weak-memory violation (\texttt{BUG5}) \cite{coarserdpor2026}.
+  \item \textbf{Uncertified fence synthesis and implementation drift:} Counterexample-guided fence synthesizers frequently rely on unverified SMT queries or Python prototypes whose bitset graph semantics can silently drift from compiled verification kernels and actual hardware \texttt{<atomic>} instructions \cite{hansen2026translation}. Furthermore, re-running full transitive closure from scratch on every trial fence insertion wastes work when $O(\Delta)$ decremental cycle retraction (\texttt{DRed}) suffices.
+\end{enumerate}
+
+\textbf{WeakMemCert} (\texttt{v1.0.0}) unifies all five layers into a single zero-GPU (\texttt{0~B} VRAM), zero-TCB proof-carrying verification stack (Fig.~\ref{fig:wmc_hero} and Fig.~\ref{fig:wmc_arch}):
+\begin{itemize}
+  \item \textbf{Five-Module Pure-\texttt{Init} Lean~4.37.0 Proof Tower \& Z3 Suite:} \texttt{62} audited public theorems (\texttt{61/62} with literally zero axioms \texttt{[]}, \texttt{1/62} with \texttt{[propext]}, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}), \texttt{10/10} kernel-failing negative controls (\texttt{rc=1}), and \texttt{21/21} Z3~5.5.0 symbolic checks mechanize KAT prefix-closedness, \texttt{WM1}--\texttt{WM5b}, \texttt{O($\Delta$)} \texttt{DRed} bad-cycle retraction, and \texttt{(RF, CO)} DPOR quotient soundness.
+  \item \textbf{4-Way Semantic-Fidelity Parity \& Bare-Metal C++20/\texttt{AVX-512F} Core:} Bit-for-bit agreement across Pure-\texttt{Init} Lean~4.37.0, a zero-dependency C++20/\texttt{AVX-512F} 64-event bitset DLL (\texttt{418.47$\times$} transitive-closure speedup at \texttt{327.02~ns/graph}), Pure-Python/Z3, and a live compiled C++20 \texttt{<atomic>} hardware litmus runner (\texttt{3,878/40,000} weak outcomes on unfenced x86-TSO \texttt{SB} vs.\ \texttt{0/40,000} after certified repair), anchored by canonical FIPS~180-4 SHA-256 digests and emitted standalone Lean~4.37.0 per-program certificates.
+  \item \textbf{Exact Minimal-Fence Synthesis, Read-Only Source Auditing \& Red-Team Hardening:} Passes \texttt{24/24} multi-execution CEGIS benchmarks across \texttt{14} protocols and \texttt{6} KAT models, achieves up to \texttt{8.89$\times$} DPOR reduction (\texttt{0} missed violations), audits real Rust atomic code (\texttt{inject.rs}, \texttt{11} atomics, \texttt{0} host writes), and blocks \texttt{12/12} adversarial attacks fail-closed across both Python shim and zero-dependency MCP JSON-RPC~2.0 interfaces.
+\end{itemize}
+
+\begin{figure*}[!tb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=stealth, line width=0.8pt]
+  \node[draw=GRBorder, fill=GRMist, rounded corners=3pt, text width=2.85cm, align=center, inner sep=5.5pt] (inp) at (0, 0)
+    {\sffamily\footnotesize\bfseries Concurrent Program\\[-1pt]\scriptsize Execution Graphs / C++ / Rust\\[-1pt]\scriptsize Model $\mathcal{M} \in \{\text{TSO},\dots,\text{OCaml}\}$};
+
+  \node[draw=GRBlue, fill=GRBlueSoft, rounded corners=3pt, text width=3.15cm, align=center, inner sep=5.5pt] (kat) at (3.95, 0)
+    {\sffamily\footnotesize\bfseries KAT Prefix-Closed Gate\\[-1pt]\scriptsize 6 Canonical Models\\[-1pt]\scriptsize Rejects Non-Prefix \texttt{RLX}\\[-1pt]\scriptsize \texttt{WM1}--\texttt{WM4} Cycle Check};
+
+  \node[draw=GRGreen, fill=white, rounded corners=3pt, text width=4.05cm, align=center, inner sep=6pt] (core) at (8.55, 0)
+    {\sffamily\footnotesize\bfseries C++20 AVX-512F + DRed + DPOR\\[-1pt]\scriptsize 64-ev Bitset TC (\texttt{418.47$\times$}, \texttt{327~ns})\\[-1pt]\scriptsize Coarser \texttt{(RF, CO)} Quotient (\texttt{8.89$\times$})\\[-1pt]\scriptsize Z3 CEGIS Minimal-Fence (\texttt{WM5a})};
+
+  \node[draw=AGVioletInk, fill=AGVioletSoft, rounded corners=3pt, text width=3.25cm, align=center, inner sep=5pt] (cert) at (13.25, 0.85)
+    {\sffamily\footnotesize\bfseries\color{AGVioletInk} Lean 4.37.0 Cert Emitter\\[-1pt]\scriptsize\color{GRBody} Standalone Zero-TCB \texttt{.lean}\\[-1pt]\scriptsize\color{GRBody} FIPS 180-4 SHA-256 Bound};
+
+  \node[draw=GRGreen, fill=GRMist, rounded corners=3pt, text width=3.25cm, align=center, inner sep=5pt] (litmus) at (13.25, -0.85)
+    {\sffamily\footnotesize\bfseries\color{GRGreen} Live \texttt{<atomic>} Litmus\\[-1pt]\scriptsize\color{GRBody} \texttt{3,878/40k} Unfenced \texttt{SB}\\[-1pt]\scriptsize\color{GRBody} \texttt{0/40k} Certified Repairs};
+
+  \node[draw=GRBlue, fill=GRMist, rounded corners=3pt, text width=4.45cm, align=center, inner sep=5pt] (lean) at (5.0, -2.35)
+    {\sffamily\footnotesize\bfseries Pure-\texttt{Init} Lean 4.37.0 Proof Tower\\[-1pt]\scriptsize 62 Audited Thms (61 Zero-Axiom) $\cdot$ 10/10 Neg.\ \texttt{rc=1}\\[-1pt]\scriptsize 21/21 Z3~5.5.0 Checks $\cdot$ 0 Mathlib $\cdot$ 0 \texttt{sorryAx}};
+
+  \node[draw=AGGoldInk, fill=AGGoldSoft, rounded corners=3pt, text width=4.05cm, align=center, inner sep=5pt] (rt) at (10.75, -2.35)
+    {\sffamily\footnotesize\bfseries\color{AGGoldInk} Fail-Closed Red-Team \& MCP\\[-1pt]\scriptsize\color{GRBody} 12/12 Attacks Blocked (\texttt{ATK-01}--\texttt{ATK-12})\\[-1pt]\scriptsize\color{GRBody} Read-Only Rust \texttt{inject.rs} Audit (0 Writes)};
+
+  \draw[->, color=GRInk] (inp.east) -- (kat.west);
+  \draw[->, color=GRInk] (kat.east) -- (core.west);
+  \draw[->, color=AGVioletInk] (core.east) -- (11.05, 0) -- (11.05, 0.85) -- (cert.west);
+  \draw[->, color=GRGreen] (core.east) -- (11.05, 0) -- (11.05, -0.85) -- (litmus.west);
+  \draw[->, dashed, color=GRBlue] (lean.north) -- (5.0, -1.35) -- (7.6, -1.35) -- (7.6, -0.95);
+  \draw[->, dashed, color=GRBlue] (lean.north west) -- (3.95, -1.02);
+  \draw[<->, dashed, color=AGGoldInk] (rt.north) -- (10.75, -1.35) -- (9.35, -1.35) -- (9.35, -0.95);
+\end{tikzpicture}}
+\caption{End-to-end architecture of \textbf{WeakMemCert} (\texttt{v1.0.0}, strictly \texttt{0~B} GPU). Execution graphs and atomic source programs pass through the KAT prefix-closedness guard into the bare-metal C++20/\texttt{AVX-512F} bitset transitive-closure, \texttt{DRed}, coarser-\texttt{(RF, CO)} DPOR, and Z3 minimal-fence synthesis core, emitting standalone SHA-256-bound Lean~4.37.0 certificates validated against live x86-TSO C++20 \texttt{<atomic>} execution.}
+\label{fig:wmc_arch}
+\end{figure*}
+
+% ============================================================================
+\section{Formal Theory: Five-Module Pure-Init Lean 4.37.0 Proof Tower}
+\label{sec:theory}
+% ============================================================================
+
+WeakMemCert's entire mathematical foundation is formalized in five zero-Mathlib, Pure-\texttt{Init} Lean~4.37.0 modules compiled under \texttt{-D warningAsError=true -D warn.sorry=true}. Auditing all \texttt{62} public theorems via \texttt{lean/VerifyAxioms.lean} confirms that \texttt{61/62} depend on literally the empty axiom set \texttt{[]}, \texttt{1/62} depends solely on \texttt{[propext]}, and \texttt{0} theorems use \texttt{sorryAx}, \texttt{native\_decide}, \texttt{bv\_decide}, \texttt{grind}, \texttt{Lean.ofReduceBool}, or \texttt{Classical.choice}. Ten kernel negative controls (\texttt{lean/neg/neg\_01..neg\_10.lean}) systematically assert false robustness, soundness, or retraction claims and fail strictly on Lean kernel elaboration (\texttt{rc=1}).
+
+\subsection{KAT Prefix-Closed Execution Graphs and Model Guard}
+
+A finite execution graph $G = (E, \mathrm{po}, \mathrm{rf}, \mathrm{co})$ over event indices $E = \{0, \dots, n-1\}$ carries program order $\mathrm{po}$, reads-from $\mathrm{rf}$, and coherence order $\mathrm{co}$, from which derived from-reads $\mathrm{fr} = \mathrm{rf}^{-1} ; \mathrm{co}$ and extended coherence order $\mathrm{eco} = (\mathrm{rf} \cup \mathrm{co} \cup \mathrm{fr})^+$ are computed constructively over boolean adjacency matrices (\texttt{AdjMat}). An execution is SC-consistent iff $\mathrm{po} \cup \mathrm{rf} \cup \mathrm{co} \cup \mathrm{fr}$ is acyclic. Under a weak memory model $\mathcal{M}$ specified by a preserved program-order relation $\mathrm{ppo}_{\mathcal{M}} \subseteq \mathrm{po}$ and synchronization constraints, $\mathcal{M}$-consistency permits non-SC cycles whenever a candidate witness is $\mathcal{M}$-consistent yet SC-cyclic.
+
+\begin{theorem}[{Prefix-Closed KAT Guard \& Relational Anti-Monotonicity; \texttt{KATMemoryCore.lean}}]
+Let $\mathrm{reach}(R)$ denote structural finite-graph transitive closure on \texttt{AdjMat}.
+\begin{enumerate}
+  \item \emph{Monotonicity \& Anti-Monotonicity (\texttt{reach\_mono}, \texttt{acyclic\_\allowbreak anti\_\allowbreak mono}, \texttt{acyclic\_\allowbreak restrict}):} If $R_1 \subseteq R_2$, then $\mathrm{reach}(R_1) \subseteq \mathrm{reach}(R_2)$ and $\mathrm{acyclic}(R_2) \implies \mathrm{acyclic}(R_1)$.
+  \item \emph{Six Canonical Prefix-Closed Models (\texttt{six\_\allowbreak canonical\_\allowbreak models\_\allowbreak prefix\_\allowbreak closed}):} All six supported hardware and language models---\texttt{TSO}, \texttt{PSO}, \texttt{RA}, \texttt{RC11}, \texttt{ARMv8-MCA}, and \texttt{OCaml}---satisfy the KAT prefix-closedness predicate \texttt{isPrefixClosedModel}.
+  \item \emph{Fail-Closed Undecidability Rejection (\texttt{rlx\_\allowbreak not\_\allowbreak prefix\_\allowbreak closed}, \texttt{checkCandidate\_\allowbreak rejects\_\allowbreak rlx}):} Pure relaxed \texttt{RLX} violates prefix-closedness and is unconditionally rejected with \texttt{UNDECIDABLE\_\allowbreak MODEL\_\allowbreak REJECTED}.
+\end{enumerate}
+\end{theorem}
+
+\subsection{WM1--WM5a: Canonical Robustness Laws, Bug Refutations, and Fence-Lattice Optimality}
+
+Module~2 (\texttt{RobustnessAndFences.lean}, \texttt{25} theorems) mechanizes both positive SC-robustness proofs and explicit minimal counterexample witnesses (\texttt{BUG1}--\texttt{BUG4}) across all six models:
+
+\begin{theorem}[{Weak-Memory Robustness Laws \texttt{WM1}--\texttt{WM4} \& \texttt{WM5a}; \texttt{RobustnessAndFences.lean}}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{\texttt{WM1} (\texttt{TSO} Store Buffering):} Unfenced \texttt{SB} (\texttt{bug1\_\allowbreak tso\_\allowbreak sb\_\allowbreak unfenced\_\allowbreak weak\_\allowbreak allowed}) and single-fence \texttt{SB} on either thread (\texttt{bug1b\_\allowbreak tso\_\allowbreak sb\_\allowbreak single\_\allowbreak fence\_\allowbreak still\_\allowbreak violates}, \texttt{bug1b\_\allowbreak tso\_\allowbreak sb\_\allowbreak single\_\allowbreak fence\_\allowbreak t2\_\allowbreak still\_\allowbreak violates}) admit non-SC executions under \texttt{TSO}, whereas dual \texttt{MFENCE} placement certifies SC-robustness (\texttt{wm1\_\allowbreak tso\_\allowbreak sb\_\allowbreak dual\_\allowbreak fence\_\allowbreak robust}) with minimum cost $2$ (\texttt{sb\_\allowbreak dual\_\allowbreak fence\_\allowbreak cost\_\allowbreak minimal}).
+  \item \emph{\texttt{WM2} (Message Passing):} Relaxed \texttt{MP} allows stale data (\texttt{bug2\_\allowbreak rlx\_\allowbreak mp\_\allowbreak stale\_\allowbreak data\_\allowbreak allowed}); pairing \texttt{Release} and \texttt{Acquire} restores SC-robustness across \texttt{RA}, \texttt{RC11}, and \texttt{ARMv8-MCA} (\texttt{wm2\_ra/rc11/armv8\_\allowbreak mp\_\allowbreak rel\_\allowbreak acq\_\allowbreak forbids\_\allowbreak stale}), while \texttt{PSO} requires \texttt{SFENCE} on \texttt{W$\to$W} (\texttt{pso\_\allowbreak mp\_\allowbreak sfence\_\allowbreak forbids\_\allowbreak weak}) and \texttt{OCaml~5} requires atomic flag writes (\texttt{ocaml\_\allowbreak mp\_\allowbreak atomic\_\allowbreak flag\_\allowbreak restores\_\allowbreak sc}).
+  \item \emph{\texttt{WM3} (\texttt{IRIW} Multi-Copy Atomicity):} Non-MCA \texttt{RA} permits \texttt{IRIW} despite \texttt{Rel/Acq} (\texttt{bug3\_\allowbreak ra\_\allowbreak iriw\_\allowbreak allowed\_\allowbreak despite\_\allowbreak rel\_\allowbreak acq}), whereas \texttt{RC11} \texttt{SeqCst} (\texttt{wm3\_\allowbreak rc11\_\allowbreak seqcst\_\allowbreak forbids\_\allowbreak iriw}) and \texttt{ARMv8-MCA} (\texttt{armv8\_\allowbreak mca\_\allowbreak rel\_\allowbreak acq\_\allowbreak forbids\_\allowbreak iriw}) forbid it.
+  \item \emph{\texttt{WM4} (No-Thin-Air \texttt{LB}):} Pure \texttt{RLX} permits \texttt{po} $\cup$ \texttt{rf} load-buffering cycles (\texttt{bug4\_\allowbreak rlx\_\allowbreak lb\_\allowbreak oota\_\allowbreak allowed}), which \texttt{RC11} no-thin-air forbids (\texttt{wm4\_\allowbreak rc11\_\allowbreak nta\_\allowbreak forbids\_\allowbreak lb}); concurrent non-atomic races are rejected (\texttt{rc11\_\allowbreak data\_\allowbreak race\_\allowbreak rejected}), and \texttt{Acquire}-only RMWs do not synchronize as \texttt{Release} (\texttt{acq\_\allowbreak only\_\allowbreak rmw\_\allowbreak no\_\allowbreak release\_\allowbreak sync}).
+  \item \emph{\texttt{WM5a} (Fence-Lattice Monotonicity \& Minimal Cut Optimality):} Strengthening fences monotonically enlarges preserved order (\texttt{wm5a\_\allowbreak fence\_\allowbreak lattice\_\allowbreak monotone}), making SC-robustness upward-closed (\texttt{wm5a\_\allowbreak robustness\_\allowbreak upward\_\allowbreak closed}) and certifying exact optimality of minimum-cost cut sets (\texttt{wm5a\_\allowbreak minimal\_\allowbreak cut\_\allowbreak optimality}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{O($\Delta$) DRed Bad-Cycle Retraction and Coarser (RF, CO) DPOR Quotienting}
+
+When a synthesizer inserts a fence or removes a candidate weak edge from a consistency graph $G$, Delete-and-Rederive (\texttt{DRed}) avoids recomputing full transitive closure by deleting edges downstream of retracted arcs and rederiving only those supported by surviving alternative paths.
+
+\begin{theorem}[{Zero-Ghost \texttt{DRed} Parity \& Coarser \texttt{(RF, CO)} Quotient Soundness; \texttt{DRedCycleSoundness.lean}, \texttt{CoarserDPORQuotient.lean}}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Exact \texttt{DRed} Equivalence (\texttt{dred\_\allowbreak equiv\_\allowbreak full\_\allowbreak tc}, \texttt{dred\_\allowbreak zero\_\allowbreak ghost\_\allowbreak cycle}, \texttt{dred\_\allowbreak alt\_\allowbreak cycle\_\allowbreak preserved}):} For any deleted edge set $\Delta$, the \texttt{DRed}-maintained reachability relation equals full transitive closure on $G \setminus \Delta$: zero ghost edges or ghost cycles survive, every surviving alternate cycle is preserved, and unaffected paths remain intact.
+  \item \emph{\texttt{WM5b} Coarser DPOR Soundness (\texttt{wm5b\_\allowbreak rf\_\allowbreak co\_\allowbreak preserves\_\allowbreak fr/eco/sc\_\allowbreak acyclic/kat\_\allowbreak consistency}):} Any two executions over the same event set sharing identical \texttt{(RF, CO)} relations induce identical \texttt{fr}, identical \texttt{eco}, identical SC-acyclicity, and identical KAT model consistency. Moreover, Mazurkiewicz trace equivalence strictly refines \texttt{(RF, CO)} equivalence (\texttt{mazurkiewicz\_\allowbreak refines\_\allowbreak rf\_\allowbreak co}).
+  \item \emph{\texttt{BUG5} \texttt{RF}-Only Refutation (\texttt{bug5\_\allowbreak rf\_\allowbreak only\_\allowbreak overcoarsening\_\allowbreak refutation}):} Quotienting by \texttt{RF} alone fails to determine \texttt{fr} (\texttt{bug5\_\allowbreak abstract\_\allowbreak rf\_\allowbreak only\_\allowbreak does\_\allowbreak not\_\allowbreak determine\_\allowbreak fr}), unsoundly collapsing distinct coherence outcomes.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For \texttt{DRed}, over-deletion removes every reachability witness touching $\Delta$ while seeding rederivation from all surviving direct edges in $E \setminus \Delta$ and iterating monotone closure to fixpoint, yielding exact extensional equality with $\mathrm{reach}(E \setminus \Delta)$ and closing diamond deletion edge cases (\texttt{dred\_\allowbreak diamond\_\allowbreak one\_\allowbreak delete\_\allowbreak parity}). For \texttt{WM5b}, since $\mathrm{fr}(r, w') \iff \exists w,\ \mathrm{rf}(w, r) \land \mathrm{co}(w, w')$, agreement on $(\mathrm{rf}, \mathrm{co})$ directly forces extensional equality on $\mathrm{fr}$, hence on $\mathrm{eco}$ and all KAT cycle relations by \texttt{reach\_congr}. The constructive \texttt{BUG5} witness exhibits two executions with identical $\mathrm{rf}$ whose opposite $\mathrm{co}$ orientations flip $\mathrm{fr}$ and cycle status.
+\end{proof}
+
+Module~5 (\texttt{InhabitationAndRefinement.lean}, \texttt{10} theorems) provides constructive non-vacuity witnesses for \texttt{WM1}--\texttt{WM5b} and the \texttt{KeyMend} handshake (\texttt{inhabitation\_\allowbreak wm1\_\allowbreak sb} through \texttt{inhabitation\_\allowbreak keymend\_\allowbreak handshake}) plus \texttt{golden\_\allowbreak vectors\_\allowbreak all\_\allowbreak pass}, directly shared with \texttt{EmitGoldenVectors.lean}. Table~\ref{tab:wmc_formal} summarizes the complete formal proof and Z3 verification inventory.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Complete formal verification inventory for \textbf{WeakMemCert} (\texttt{v1.0.0}): Pure-\texttt{Init} Lean~4.37.0 5-module proof tower (\texttt{62} audited public theorems, \texttt{61/62} zero-axiom \texttt{[]}, \texttt{1/62} \texttt{[propext]}, \texttt{0} Mathlib, \texttt{0} \texttt{sorryAx}, \texttt{0} \texttt{Classical.choice}), \texttt{10/10} failing kernel negative controls (\texttt{rc=1}), and \texttt{21/21} Z3~5.5.0 symbolic checks.}
+\label{tab:wmc_formal}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lclll@{}}
+\toprule
+\jdheadrow
+\textbf{Module / Oracle} & \textbf{Count} & \textbf{Key Audited Theorems / Checks} & \textbf{Axioms / Status} & \textbf{Negative Controls (\texttt{rc=1})} \\
+\midrule
+\texttt{KATMemoryCore.lean} & 10 & \texttt{reach\_trans}, \texttt{acyclic\_anti\_mono}, \texttt{six\_canonical\_models\_prefix\_closed}, \texttt{checkCandidate\_rejects\_rlx} & \texttt{[]} (zero axioms) & \texttt{neg\_08\_non\_prefix\_closed\_model\_claims\_decidable} \\
+\texttt{RobustnessAndFences.lean} & 25 & \texttt{wm1\_tso\_sb\_dual\_fence\_robust}, \texttt{wm2\_*}, \texttt{wm3\_rc11\_seqcst\_forbids\_iriw}, \texttt{wm4\_rc11\_nta\_forbids\_lb}, \texttt{wm5a\_*} & \texttt{[]} (\texttt{24/25}), \texttt{[propext]} (\texttt{1/25}) & \texttt{neg\_01}--\texttt{neg\_05}, \texttt{neg\_07}, \texttt{neg\_09} \\
+\texttt{DRedCycleSoundness.lean} & 9 & \texttt{dred\_equiv\_full\_tc}, \texttt{dred\_zero\_ghost\_cycle}, \texttt{dred\_alt\_cycle\_preserved}, \texttt{dred\_sb\_retraction\_parity} & \texttt{[]} (zero axioms) & \texttt{neg\_10\_dred\_retract\_drops\_live\_cycle} \\
+\texttt{CoarserDPORQuotient.lean} & 8 & \texttt{wm5b\_rf\_co\_preserves\_fr/eco/sc\_acyclic/kat\_consistency}, \texttt{mazurkiewicz\_refines\_rf\_co}, \texttt{bug5\_*} & \texttt{[]} (zero axioms) & \texttt{neg\_06\_rf\_only\_dpor\_claims\_fr\_preserved} \\
+\texttt{InhabitationAndRefinement.lean} & 10 & \texttt{inhabitation\_wm1\_sb}--\texttt{inhabitation\_keymend\_handshake}, \texttt{golden\_vectors\_all\_pass}, \texttt{tso\_rwc\_fenced\_t3\_robust} & \texttt{[]} (zero axioms) & Constructive non-vacuity + golden suite \\
+\texttt{verify\_weakmemcert\_z3.py} & 21 & \texttt{WM1}--\texttt{WM5b} SAT+UNSAT, \texttt{BUG1}--\texttt{BUG5} witnesses, \texttt{PSO} \texttt{W->W}, partial RMW, \texttt{DRed}, Z3 \texttt{Optimize} & 21/21 PASS (Z3~5.5.0) & Dropped-fence \& forged-retraction SAT checks \\
+\midrule
+\textbf{Total Certified Surface} & \textbf{62+10+21} & \textbf{62 Lean thms + 10 neg.\ controls + 21 Z3 checks + 15 pytest suites} & \textbf{0 \texttt{sorryAx}, 0 \texttt{Classical.choice}} & \textbf{10/10 Lean \texttt{rc=1} + 12/12 red-team} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ============================================================================
+\section{C++20 / AVX-512F Bitset Core and 4-Way Semantic-Fidelity Parity}
+\label{sec:engine}
+% ============================================================================
+
+To make KAT robustness checks and \texttt{DRed} retraction instantaneous during CEGIS synthesis while guaranteeing zero semantic drift from the Lean~4.37.0 specification, WeakMemCert implements a zero-dependency C++20/\texttt{AVX-512F} shared library (\texttt{csrc/\allowbreak weakmemcert\_\allowbreak core.cpp}, \texttt{1,015} LOC, MSVC VS~2022 \texttt{/O2 /EHsc /arch:AVX512 /fp:precise /std:c++20 /W3}) exporting seven C-ABI primitives: \texttt{wmc\_\allowbreak cpu\_\allowbreak features}, \texttt{wmc\_\allowbreak tc\_\allowbreak bitset64}, \texttt{wmc\_\allowbreak has\_\allowbreak cycle\_\allowbreak bitset64}, \texttt{wmc\_\allowbreak dred\_\allowbreak retract\_\allowbreak bitset64}, \texttt{wmc\_\allowbreak eval\_\allowbreak kat\_\allowbreak graph}, \texttt{wmc\_\allowbreak sha256}, and batch benchmark entrypoints \texttt{wmc\_\allowbreak bench\_\allowbreak batch\_\allowbreak tc} and \texttt{wmc\_\allowbreak bench\_\allowbreak batch\_\allowbreak kat}.
+
+Each finite execution graph up to $64$ events is represented as an aligned array of $64$ \texttt{uint64\_t} row bitmasks ($512$ bytes, fitting cleanly in eight \texttt{ZMM} registers). Transitive closure executes a masked 8-row-per-iteration Warshall sweep using \texttt{\_mm512\_load\_si512}, \texttt{\_mm512\_test\_epi64\_mask}, \texttt{\_mm512\_mask\_or\_epi64}, and \texttt{\_mm512\_store\_si512}, testing pivot bit $k$ across eight rows simultaneously and conditionally OR-ing row $k$ into matching rows without branch misprediction. \texttt{DRed} retraction clears affected transitive bits with \texttt{\_mm512\_andnot\_si512} and rederives solely over the surviving adjacency mask. Every verified certificate is hashed by an internal FIPS~180-4 SHA-256 implementation (\texttt{wmc\_sha256}) and optionally emitted as a standalone zero-TCB Pure-\texttt{Init} Lean~4.37.0 file (\texttt{src/weakmemcert/lean\_emitter.py}) binding the four 64-bit digest words (\texttt{certShaW0..W3}), verified directly by \texttt{lake env lean} with zero disallowed axioms (e.g., \texttt{SB\_TSO\_Repaired}, digest \texttt{f2f7dacc...79dbe8}).
+
+\textbf{4-Way Semantic-Fidelity Refinement (\texttt{golden\_\allowbreak vectors.json}):} WeakMemCert enforces bit-for-bit agreement across four independent execution oracles: (1)~Pure-\texttt{Init} Lean~4.37.0 (\texttt{EmitGoldenVectors.lean}), (2)~compiled C++20/\texttt{AVX-512F} DLL, (3)~Pure-Python/Z3 reference engine, and (4)~live compiled C++20 \texttt{<atomic>} x86-TSO hardware litmus execution (\texttt{csrc/\allowbreak litmus\_\allowbreak runner.cpp}). Across all \texttt{24} KAT golden cases, \texttt{3} \texttt{DRed} cases, \texttt{1} \texttt{BUG5} DPOR case, and \texttt{4} \texttt{SB} fence-optimization cases, there are \texttt{0} mismatches, and the raw LF SHA-256 digest (\texttt{df832da4f6cfbcbf...53375f4b35c}) matches identically across Lean, Python, and C++20.
+
+On a quiescent AMD Ryzen~7 9800X3D (\texttt{0~B} GPU, runtime \texttt{AVX-512F} active, median of \texttt{7} sweeps, \texttt{100\%} $64 \times 64$ matrix checksum parity), C++20/\texttt{AVX-512F} accelerates 64-event bitset transitive closure (\texttt{32} graphs) by \textbf{418.47$\times$} over Pure-Python (\texttt{327.02~ns/graph} vs.\ \texttt{136,845.31~ns/graph}) and accelerates full 24-benchmark KAT evaluation by \textbf{16.65$\times$} (\texttt{1,838.83~ns/graph} vs.\ \texttt{30,609.17~ns/graph}).
+
+% ============================================================================
+\section{Empirical Validation: Cohorts A, B, and C}
+\label{sec:eval}
+% ============================================================================
+
+All benchmarks execute strictly on CPU (\texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES="-1"}, \texttt{0~B} GPU) and are archived in \texttt{artifacts/\allowbreak phase1\_\allowbreak report.json}.
+
+\subsection{Cohort A: 24/24 Minimal-Fence Synthesis and Live Hardware Litmus}
+
+Cohort~A evaluates WeakMemCert's multi-execution CEGIS minimal-cost fence synthesizer (backed by Z3 \texttt{Optimize} and \texttt{WM5a} upward-closed pruning) across \texttt{24} canonical benchmarks spanning \texttt{14} protocols (\texttt{SB}, \texttt{MP}, \texttt{LB}, \texttt{IRIW}, \texttt{WRC}, \texttt{ISA2}, \texttt{RWC}, \texttt{2+2W}, \texttt{Dekker}, \texttt{Peterson}, \texttt{Seqlock}, \texttt{SPSC}, \texttt{Treiber}, and \texttt{Chase-Lev}) and all \texttt{6} KAT models (Table~\ref{tab:wmc_synth}). All \textbf{24/24} pass with exact verified minimum cost and \texttt{100\%} native C++20/\texttt{AVX-512F} \texttt{cert\_sha256} parity. Two synthesis discoveries highlight why multi-execution exact synthesis beats heuristics: (i)~on \texttt{WRC} under \texttt{RA} (\texttt{B13\_WRC\_RA}), WeakMemCert discovers a cost-\texttt{2} repair (\texttt{w2\_rel}, \texttt{r3\_acq}) exploiting $\mathrm{fr} ; \mathrm{rf} \subseteq \mathrm{eco}$, halving naive 4-annotation insertion cost; and (ii)~on multi-trace \texttt{Peterson} under \texttt{TSO} (\texttt{B20\_Peterson\_TSO}), verifying both symmetric \texttt{turn} coherence orders strictly enforces dual \texttt{MFENCE} (\texttt{f1\_mfence}, \texttt{f2\_mfence}) rather than an unsound single-fence shortcut.
+
+Simultaneously, Cohort~A executes the live compiled C++20 \texttt{<atomic>} harness (\texttt{litmus\_runner.exe}, \texttt{40,000} iterations per test; \texttt{20,000} for 4-thread \texttt{IRIW}) on bare-metal x86-64 silicon (Table~\ref{tab:wmc_litmus}). Unfenced \texttt{SB\_unfenced} triggers \textbf{3,878 / 40,000} (\texttt{9.70\%}) genuine weak store-buffering outcomes on hardware, confirming \texttt{BUG1} is empirically real on Ryzen~7 9800X3D; applying WeakMemCert's \texttt{WM1}-certified repair (\texttt{SB\_dual\_mfence}) drops weak observations to \textbf{0 / 40,000}, and all four remaining certified protocols (\texttt{MP\_rel\_acq}, \texttt{LB\_relaxed\_tso\_rc11}, \texttt{IRIW\_seq\_cst}, and \texttt{KeyMend\_acqrel\_handshake}) exhibit \textbf{0} weak outcomes, satisfying sound-subset containment across \texttt{6/6} hardware tests.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.06}
+\caption{Selected Cohort~A exact minimal-cost fence / atomic-ordering synthesis receipts across the \texttt{24/24} benchmark suite (\texttt{14} protocols, \texttt{6} prefix-closed KAT models; \texttt{artifacts/phase1\_report.json}). Every repaired benchmark achieves \texttt{100\%} C++20/\texttt{AVX-512F} \texttt{cert\_sha256} parity and certified minimum cost.}
+\label{tab:wmc_synth}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllcccc@{}}
+\toprule
+\jdheadrow
+\textbf{Bench ID} & \textbf{Protocol} & \textbf{KAT Model} & \textbf{Initial Verdict} & \textbf{Synthesized Minimal Slots} & \textbf{Min Cost} & \textbf{Explored} \\
+\midrule
+\texttt{B01\_SB\_TSO} / \texttt{B02\_SB\_PSO} & \texttt{SB} & \texttt{tso} / \texttt{pso} & Non-Robust & \texttt{f1\_mfence}, \texttt{f2\_mfence} & 2 & 4 \\
+\texttt{B03\_SB\_RC11} / \texttt{B04\_SB\_ARMv8} & \texttt{SB} & \texttt{rc11} / \texttt{armv8\_mca} & Non-Robust & \texttt{f1\_sc}, \texttt{f2\_sc} / \texttt{f1\_dmb}, \texttt{f2\_dmb} & 4 & 4 \\
+\texttt{B05\_MP\_TSO} / \texttt{B06\_MP\_PSO} & \texttt{MP} & \texttt{tso} / \texttt{pso} & Robust / Non-Rob. & \texttt{[]} / \texttt{f1\_sfence} & 0 / 1 & 1 / 2 \\
+\texttt{B07\_MP\_RA} / \texttt{B08\_MP\_OCaml} & \texttt{MP} & \texttt{ra} / \texttt{ocaml} & Non-Robust & \texttt{w\_rel, r\_acq} / \texttt{w\_atom, r\_atom} & 2 & 4 \\
+\texttt{B09\_LB\_RC11} / \texttt{B10\_LB\_OCaml} & \texttt{LB} & \texttt{rc11} / \texttt{ocaml} & Already Robust & \texttt{[]} (no-thin-air holds) & 0 & 1 \\
+\texttt{B11\_IRIW\_RC11} / \texttt{B12\_IRIW\_ARMv8} & \texttt{IRIW} & \texttt{rc11} / \texttt{armv8\_mca} & Non-Robust & \texttt{f3\_sc, f4\_sc} / \texttt{f3\_dmb\_ld, f4\_dmb\_ld} & 4 / 2 & 4 \\
+\jdbestrow
+\texttt{B13\_WRC\_RA} & \texttt{WRC} & \texttt{ra} & Non-Robust & \texttt{w2\_rel}, \texttt{r3\_acq} (halves 4-slot naive) & \textbf{2} & 11 \\
+\texttt{B14\_ISA2\_RC11} & \texttt{ISA2} & \texttt{rc11} & Non-Robust & \texttt{w1y\_rel, r2y\_acq, w2z\_rel, r3z\_acq} & 4 & 16 \\
+\texttt{B15\_RWC\_TSO} / \texttt{B16\_RWC\_ARMv8} & \texttt{RWC} & \texttt{tso} / \texttt{armv8\_mca} & Non-Robust & \texttt{f3\_mfence} / \texttt{f2\_dmb\_ld, f3\_dmb\_ish} & 1 / 4 & 3 / 5 \\
+\texttt{B17\_2Plus2W\_PSO} / \texttt{B18\_ARMv8} & \texttt{2+2W} & \texttt{pso} / \texttt{armv8\_mca} & Non-Robust & \texttt{f1/f2\_sfence} / \texttt{f1/f2\_dmb\_st} & 2 & 4 \\
+\texttt{B19\_Dekker} / \texttt{B20\_Peterson\_TSO} & \texttt{Dekker} / \texttt{Peterson} & \texttt{tso} & Non-Robust & \texttt{f1\_mfence}, \texttt{f2\_mfence} (dual-trace) & 2 & 4 \\
+\texttt{B21\_Seqlock}--\texttt{B24\_ChaseLev} & Lock-Free (4) & \texttt{rc11}/\texttt{ra}/\texttt{tso} & Non-Robust & \texttt{seq}/\texttt{tail,head}/\texttt{cas,top}/\texttt{owner,thief} & 2 & 4--5 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Live C++20 \texttt{<atomic>} x86-TSO hardware litmus validation (\texttt{litmus\_runner.exe}, AMD Ryzen~7 9800X3D).}
+\label{tab:wmc_litmus}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\jdheadrow
+\textbf{Hardware Litmus Test} & \textbf{Iters} & \textbf{Weak Hits} & \textbf{Model / Subset} \\
+\midrule
+\texttt{SB\_unfenced} (\texttt{BUG1}) & 40{,}000 & \textbf{3{,}878} & Allowed / Pass \\
+\jdbestrow
+\texttt{SB\_dual\_mfence} (\texttt{WM1}) & 40{,}000 & \textbf{0} & Forbidden / Pass \\
+\texttt{MP\_rel\_acq} (\texttt{WM2}) & 40{,}000 & 0 & Forbidden / Pass \\
+\texttt{LB\_relaxed\_tso\_rc11} (\texttt{WM4}) & 40{,}000 & 0 & Forbidden / Pass \\
+\texttt{IRIW\_seq\_cst} (\texttt{WM3}) & 20{,}000 & 0 & Forbidden / Pass \\
+\texttt{KeyMend\_acqrel\_handshake} & 40{,}000 & 0 & Forbidden / Pass \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Cohort B: Coarser-DPOR Scaling and Read-Only Rust Atomic Audit}
+
+Cohort~B benchmarks coarser \texttt{(RF, CO)} DPOR quotienting against classical Mazurkiewicz trace equivalence across seven concurrent workloads (Table~\ref{tab:wmc_dpor}). On write-overwrite contention, Mazurkiewicz tracks every write-write ordering ($n!$ classes on $n$ writers plus a single reader), whereas WeakMemCert's \texttt{(RF, FR, CO\_active)} quotient collapses \texttt{W5\_R1\_Overwrite} from \texttt{720} to \texttt{81} equivalence classes (\textbf{8.8889$\times$}), \texttt{W4\_R1\_Overwrite} from \texttt{120} to \texttt{33} (\textbf{3.6364$\times$}), and \texttt{W3\_R1\_SameLoc} from \texttt{24} to \texttt{13} (\textbf{1.8462$\times$}) with \textbf{0} missed SC violations across every workload. Crucially, the \texttt{BUG5} guard detects and rejects all unsound \texttt{RF}-only merges (\texttt{6} on \texttt{W5\_R1}, \texttt{9} on \texttt{W2\_R2}, \texttt{5} on \texttt{W4\_R1}, \texttt{4} on \texttt{W3\_R1} and \texttt{MP\_MultiWriter}, \texttt{1} on \texttt{2+2W}).
+
+Cohort~B also performs a strictly read-only source audit (\texttt{zero\_writes\_verified = true}) on live production Rust atomic code (\texttt{inject.rs}, SHA-256 \texttt{99a597ca...88ab655d}, \texttt{11} atomic operations over \texttt{CLIPBOARD\_RESTORE\_GEN} and \texttt{LAST\_KEYMEND\_CLIP\_SEQ}). As written, the \texttt{AcqRel}/\texttt{Release}/\texttt{Acquire} handshake is certified \texttt{ROBUST} across \texttt{TSO}, \texttt{RA}, \texttt{RC11}, and \texttt{ARMv8-MCA} (repair cost \texttt{0}). Injecting an in-memory synthetic \texttt{Ordering::Relaxed} downgrade leaves \texttt{TSO} robust (by x86-TSO store-order preservation) but fails closed (\texttt{NON\_ROBUST}) on \texttt{RA}, \texttt{RC11}, and \texttt{ARMv8-MCA}, automatically synthesizing the exact cost-\texttt{2} repair (\texttt{pub\_release}, \texttt{cons\_acquire}).
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Cohort~B coarser \texttt{(RF, CO)} DPOR quotienting vs.\ Mazurkiewicz trace equivalence (\texttt{artifacts/phase1\_report.json}). Coarser \texttt{(RF, FR, CO\_active)} achieves up to \textbf{8.89$\times$} reduction with \textbf{0} missed violations while failing closed on all unsound \texttt{RF}-only merges (\texttt{BUG5}).}
+\label{tab:wmc_dpor}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrcc@{}}
+\toprule
+\jdheadrow
+\textbf{DPOR Workload} & \textbf{Linearizations} & \textbf{Mazurkiewicz} & \textbf{Coarser \texttt{(RF,CO)}} & \textbf{Reduction Ratio} & \textbf{\texttt{RF}-Only Classes} & \textbf{Missed Viol.} & \textbf{\texttt{RF}-Only Unsound Merges} \\
+\midrule
+\jdbestrow
+\texttt{W5\_R1\_Overwrite} & 720 & 720 & \textbf{81} & \textbf{8.8889$\times$} & 6 & 0 & 6 (rejected) \\
+\texttt{W4\_R1\_Overwrite} & 120 & 120 & \textbf{33} & \textbf{3.6364$\times$} & 5 & 0 & 5 (rejected) \\
+\texttt{W3\_R1\_SameLoc} & 24 & 24 & \textbf{13} & \textbf{1.8462$\times$} & 4 & 0 & 4 (rejected) \\
+\texttt{MP\_MultiWriter} & 30 & 9 & 8 & 1.1250$\times$ & 5 & 0 & 4 (rejected) \\
+\texttt{W2\_R2\_SameLoc} & 24 & 18 & 17 & 1.0588$\times$ & 9 & 0 & 9 (rejected) \\
+\texttt{2Plus2W\_TwoLoc} & 6 & 3 & 3 & 1.0000$\times$ & 1 & 0 & 1 (rejected) \\
+\texttt{SB\_TwoThreads} & 6 & 3 & 3 & 1.0000$\times$ & 3 & 0 & 0 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Cohort C: 12/12 Adversarial Red-Team Matrix}
+
+Cohort~C subjects both the drop-in Python shim and the zero-dependency MCP JSON-RPC~2.0 adapter (\texttt{WeakMemCertMCPServer}) to \texttt{12} adversarial soundness, tamper, and forgery attacks (\texttt{ATK-01}--\texttt{ATK-12}): unfenced \texttt{SB} (\texttt{ATK-01}), 1-fence \texttt{SB} (\texttt{ATK-02}), relaxed \texttt{MP} (\texttt{ATK-03}), \texttt{RA} \texttt{IRIW} without \texttt{SeqCst} (\texttt{ATK-04}), \texttt{RLX} \texttt{LB}/\texttt{OOTA} (\texttt{ATK-05}), custom non-prefix-closed KAT model (\texttt{ATK-06}), unsound \texttt{RF}-only DPOR quotient (\texttt{ATK-07}), unfenced \texttt{PSO} \texttt{W$\to$W} (\texttt{ATK-08}), \texttt{RC11} non-atomic data race (\texttt{ATK-09}), partial \texttt{Acquire}-only RMW claiming \texttt{Release} (\texttt{ATK-10}), 1-bit tampered \texttt{RobustCert} SHA-256 and \texttt{golden\_vectors.json} (\texttt{ATK-11}), and a forged \texttt{DRed} retraction hiding a surviving alternate cycle (\texttt{ATK-12}). All \textbf{12/12} fail closed with explicit \texttt{FAIL\_CLOSED:*} badges and MCP \texttt{isError = true}.
+
+% ============================================================================
+\section{Honest Scope Boundaries and Limitations}
+\label{sec:boundaries}
+% ============================================================================
+
+\begin{jdcallout}{Honest Scientific \& Systems Scope Boundaries (\texttt{v1.0.0})}
+\begin{enumerate}
+  \item \textbf{Prefix-Closed Model Decidability Boundary:} WeakMemCert intentionally rejects non-prefix-closed memory models such as pure relaxed \texttt{RLX} permitting out-of-thin-air (\texttt{OOTA}) \texttt{po} $\cup$ \texttt{rf} cycles (\texttt{UNDECIDABLE\_MODEL\_REJECTED}). Extending beyond prefix-closed KAT semantics requires event-structure or promising-semantics foundations outside \texttt{v1.0.0}.
+  \item \textbf{Bounded Finite Event-Graph Bitset Width:} The \texttt{AVX-512F} bitset transitive-closure kernel (\texttt{wmc\_tc\_bitset64}) accelerates execution graphs up to $n \le 64$ events in eight \texttt{ZMM} registers. Larger traces require multi-word bitset tiling or symbolic loop abstraction.
+  \item \textbf{Hardware Litmus Coverage vs.\ Exhaustive Architecture Emulation:} Live C++20 \texttt{<atomic>} testing in Cohort~A executes on physical x86-64 (\texttt{TSO}) silicon; non-TSO hardware anomalies (such as \texttt{PSO} write-write reordering or \texttt{ARMv8} weak \texttt{MP}) are verified via formal Lean~4.37.0, Z3, and KAT graph semantics rather than requiring physical SPARC or ARMv8 clusters.
+  \item \textbf{Source Auditor Pattern Scope:} The read-only Rust/C++20 atomic auditor targets bounded lock-free handshakes and litmus excerpts (e.g., \texttt{inject.rs} atomic ordering patterns) rather than whole-program alias analysis over arbitrary heap-allocated pointer graphs.
+\end{enumerate}
+\end{jdcallout}
+
+\begin{naturemethods}
+\begin{jdreportingcard}
+  \jdreportrow{Hardware \& Policy}{CPU-only (\texttt{CUDA\_VISIBLE\_DEVICES="-1"}, \texttt{0~B} GPU); AMD Ryzen~7 9800X3D, MSVC VS~2022 C++20/\texttt{AVX-512F}.}
+  \jdreportrow{Formal Proofs}{62 Pure-\texttt{Init} Lean~4.37.0 theorems (\texttt{61} zero-axiom \texttt{[]}, \texttt{1} \texttt{[propext]}, 0~Mathlib, 0~\texttt{sorryAx}, 0~\texttt{Classical.choice}), 10/10 failing neg.\ controls (\texttt{rc=1}), 21/21 Z3~5.5.0 checks.}
+  \jdreportrow{Native Core \& Parity}{418.47$\times$ \texttt{AVX-512F} 64-ev TC (\texttt{327.02~ns/graph}); 16.65$\times$ 24-bm KAT; 0 mismatches across 4-way Lean/C++/Python/\texttt{<atomic>} parity (SHA-256 \texttt{df832da4...5f4b35c}).}
+  \jdreportrow{Empirical Scope}{24/24 minimal-fence benchmarks (14 protocols, 6 models); 8.89$\times$ coarser DPOR (\texttt{720->81}, 0 missed); 3,878/40k live \texttt{SB} hits vs.\ 0/40k repaired; 12/12 red-team blocked.}
+\end{jdreportingcard}
+
+\natavail{Reproducibility and CLI verification}{All Lean~4.37.0 proofs, axiom checks, golden-vector emissions, Z3 checks, C++20/\texttt{AVX-512F} DLL + \texttt{<atomic>} litmus binaries, and all three benchmark cohorts reproduce strictly on CPU via \texttt{lake -d lean build WeakMemCert}, \texttt{lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean}, \texttt{uv run --no-sync python proofs/symbolic/verify\_weakmemcert\_z3.py}, \texttt{uv run --no-sync python -m bench.run\_all\_cohorts --litmus-iters 40000}, and \texttt{uv run --no-sync pytest -v} (\texttt{15} test functions, \texttt{0} \texttt{ruff}/\texttt{ty} diagnostics).}
+
+\natavail{Code, proof, and data availability}{All source code, five Pure-\texttt{Init} Lean~4.37.0 proof modules, 10 failing negative controls, Z3 verification scripts, C++20/\texttt{AVX-512F} and \texttt{<atomic>} litmus sources, and sealed \texttt{golden\_vectors.json} + \texttt{phase1\_report.json} receipts are archived at \url{https://github.com/inSeas0n/weakmemcert-frontier} (Zenodo Version DOI \href{https://doi.org/10.5281/zenodo.25314320}{10.5281/zenodo.25314320}; Concept DOI \href{https://doi.org/10.5281/zenodo.25314319}{10.5281/zenodo.25314319}~\cite{endres2026weakmemcert}). Code is licensed under MIT, formal proofs and golden vectors under CC0-1.0, and this manuscript under CC-BY-4.0.}
+
+\natavail{Author, AI assistance, and affiliation disclaimer}{Authored by Jordan~D.\ Endres (Independent Researcher, ORCID \href{https://orcid.org/0009-0007-1081-324X}{0009-0007-1081-324X}, \url{https://jordanendres.com}). Built with AI engineering assistance from Gemini~4 Neon~xHigh; all 62 Lean~4.37.0 theorems, 10 failing negative controls, 21 Z3~5.5.0 symbolic checks, C++20/\texttt{AVX-512F} bitset kernels, and live \texttt{<atomic>} litmus benchmarks were independently machine-verified by the author on CPU. This work is independent research by Jordan~D.\ Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published independent technical reports; all trademarks belong to their respective owners.}
+\end{naturemethods}
+
+{\footnotesize
+\begin{thebibliography}{99}
+\bibitem{katweakmem2026}
+G.~Kobus~Conrado, S.~Spengler, M.~F. Atig, and A.~Pavlogiannis, ``A unifying metatheorem on weak-memory robustness,'' \emph{arXiv preprint arXiv:2611.22663}, 2026.
+
+\bibitem{coarserdpor2026}
+M.~Zhang, R.~Majumdar, U.~Mathur, and C.-H.~L. Ong, ``Quantifying the advantage of coarser DPOR,'' \emph{arXiv preprint arXiv:2611.18069}, 2026.
+
+\bibitem{hansen2026translation}
+A.~Bastounis, F.~Circelli, and A.~C. Hansen, ``Navier--Stokes lost in translation: Why Lean verification of AI autoformalisation does not guarantee correct natural language proofs,'' \emph{arXiv preprint arXiv:2610.08144}, 2026.
+
+\bibitem{sewell2010x86tso}
+P.~Sewell, S.~Sarkar, S.~Owens, F.~Zappa~Nardelli, and M.~O. Myreen, ``x86-TSO: A rigorous and usable programmer's model for x86 multiprocessors,'' \emph{Communications of the ACM}, vol.~53, no.~7, pp.~89--97, 2010.
+
+\bibitem{lahav2017rc11}
+O.~Lahav, V.~Vafeiadis, J.~Kang, C.-K. Hur, and D.~Dreyer, ``Repairing sequential consistency in C/C++11,'' in \emph{Proc.\ PLDI}, ACM, 2017, pp.~618--632.
+
+\bibitem{pulte2018armv8}
+C.~Pulte, S.~Flur, W.~Deacon, J.~French, S.~Sarkar, and P.~Sewell, ``Simplifying ARM concurrency: Multicopy-atomic axiomatic and operational models for ARMv8,'' \emph{Proc.\ ACM Program.\ Lang.}, vol.~2, no.~POPL, pp.~1--29, 2018.
+
+\bibitem{bouajjani2013checking}
+A.~Bouajjani, E.~Derevenetc, and R.~Meyer, ``Checking and enforcing robustness against TSO,'' in \emph{ESOP}, LNCS vol.~7792, Springer, 2013, pp.~533--553.
+
+\bibitem{lahav2020robustness}
+O.~Lahav and R.~Margalit, ``Robustness against release/acquire semantics,'' in \emph{Proc.\ PLDI}, ACM, 2019, pp.~126--141.
+
+\bibitem{flanagan2005dpor}
+C.~Flanagan and P.~Godefroid, ``Dynamic partial-order reduction for model checking software,'' in \emph{Proc.\ POPL}, ACM, 2005, pp.~110--121.
+
+\bibitem{abdulla2014optimal}
+P.~A. Abdulla, S.~Aronis, B.~Jonsson, and K.~Sagonas, ``Optimal dynamic partial order reduction,'' in \emph{Proc.\ POPL}, ACM, 2014, pp.~373--384.
+
+\bibitem{gupta1993dred}
+A.~Gupta, I.~S. Mumick, and V.~S. Subrahmanian, ``Maintaining views incrementally,'' in \emph{Proc.\ ACM SIGMOD}, 1993, pp.~157--166.
+
+\bibitem{demoura2021lean4}
+L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{CADE-28}, LNCS vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{demoura2008z3}
+L.~de~Moura and N.~Bj{\o}rner, ``Z3: An efficient SMT solver,'' in \emph{TACAS}, LNCS vol.~4963, Springer, 2008, pp.~337--340.
+
+\bibitem{endres2026weakmemcert}
+J.~D. Endres, ``WeakMemCert (\texttt{v1.0.0}): Proof-Carrying KAT Weak-Memory SC-Robustness Verifier, Coarser-DPOR Explorer \& Minimal-Fence Synthesizer,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25314320.
+\end{thebibliography}
+}
+
+\balance
+\end{document}

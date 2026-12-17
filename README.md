@@ -10,6 +10,8 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar III · Formal & Tools](https://jordanendres.com/systems#math-abstract) · `Systems & Hardware Verifiers` · Related: [`kernelguard-frontier`](https://github.com/inSeas0n/kernelguard-frontier) · [`bpfcert-frontier`](https://github.com/inSeas0n/bpfcert-frontier) · [`costcert-frontier`](https://github.com/inSeas0n/costcert-frontier) · [`dred-egglog`](https://github.com/inSeas0n/dred-egglog) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
 <!-- fleet:constellation:end -->
 
+> **Preprint (7 pp, CC-BY-4.0):** [Monograph & BibTeX](https://jordanendres.com/papers/weakmemcert-frontier) · [Preprint PDF](https://jordanendres.com/papers/weakmemcert-frontier.pdf) · TeX in [`paper/`](paper/main.tex)
+
 # WeakMemCert (`v1.0.0`)
 
 **Proof-Carrying KAT Weak-Memory SC-Robustness Verifier, Coarser-DPOR Explorer & Minimal-Fence Synthesizer**

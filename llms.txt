@@ -1,32 +1,29 @@
 # weakmemcert-frontier (v1.0.0) — Machine Discovery Card (llms.txt)
 # Author: Jordan D. Endres (ORCID: https://orcid.org/0009-0007-1081-324X) | Hub: https://github.com/inSeas0n
-# Repo: https://github.com/inSeas0n/weakmemcert-frontier | Showcase: https://jordanendres.com/constellation
+# Repo: https://github.com/inSeas0n/weakmemcert-frontier | Showcase: https://jordanendres.com/systems#weakmemcert
 # Version DOI: https://doi.org/10.5281/zenodo.25314320 | Concept DOI: https://doi.org/10.5281/zenodo.25314319
-# Pillar: Pillar III (Formal Verification, Synthesis & Tooling) | Sub-Track: Systems & Hardware Verifiers (`systems-hardware-verifiers`)
-# Licenses: MIT (code), CC0-1.0 (proofs & golden vectors)
-# Epistemic Tiers: LEAN_KERNEL, Z3_SMT, EXACT_INTEGER, EMPIRICAL_BENCH
+# Pillar: Pillar III (Formal Verification, Synthesis & Tooling) | Licenses: MIT, CC0-1.0, CC-BY-4.0
+# Epistemic Tiers: LEAN_KERNEL, EXACT_INTEGER, Z3_SMT, EMPIRICAL_BENCH
 # Affiliation Disclaimer: Independent research by Jordan D. Endres; not affiliated with or endorsed by Google LLC, Google DeepMind, or Springer Nature / Nature Portfolio.
 
 ## Summary
-- Title: WeakMemCert: Proof-Carrying KAT Weak-Memory SC-Robustness Verifier, Coarser-DPOR Explorer & Minimal-Fence Synthesizer
-- GPU Policy: Strictly 0 B GPU (CPU-only verification; C++20/AVX-512F + Pure-Init Lean 4.37.0).
+- Pitch: Proof-carrying KAT weak-memory SC-robustness verifier, Coarser-DPOR & minimal-fence synth
+- Verified Headline: 62 Lean 4.37 · 418.47× TC · 8.89× Coarser-DPOR
+- External Status: 62 Pure-Init Lean 4.37.0 thms (+10 neg) · 21/21 Z3 · 418.47× AVX-512 TC · 8.89× Coarser-DPOR · live C++20 litmus
 
 ## Commands
 - Primary Verify: `CUDA_VISIBLE_DEVICES=-1 uv run --no-sync pytest -v`
 - Lean Kernel Check (leanprover/lean4:v4.37.0): `lake -d lean build && lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean`
-- Z3 Symbolic Suite: `uv run --no-sync python proofs/symbolic/verify_weakmemcert_z3.py`
 
 ## Key Paths
-- `lean/`
 - `lean/VerifyAxioms.lean`
-- `proofs/symbolic/verify_weakmemcert_z3.py`
-- `csrc/`
-- `src/`
-- `tests/`
+- `src/weakmemcert/`
+- `csrc/weakmemcert_core.cpp`
+- `csrc/litmus_runner.cpp`
 - `SHA256SUMS.txt`
+- Preprint PDF (7 pp): https://jordanendres.com/papers/weakmemcert-frontier.pdf
 
 ## Constellation Links
 - Fleet Router: https://raw.githubusercontent.com/inSeas0n/inSeas0n/main/llms.txt
-- Full Fleet Index: https://raw.githubusercontent.com/inSeas0n/inSeas0n/main/llms-full.txt
 - Fleet Graph JSON: https://raw.githubusercontent.com/inSeas0n/inSeas0n/main/catalog.json
 - Related Repos: https://github.com/inSeas0n/kernelguard-frontier, https://github.com/inSeas0n/bpfcert-frontier, https://github.com/inSeas0n/costcert-frontier, https://github.com/inSeas0n/dred-egglog
